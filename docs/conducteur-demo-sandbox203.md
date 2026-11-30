@@ -1,218 +1,312 @@
-# Conducteur de démonstration — 60 minutes
+# Conducteur de 60 minutes — uniquement les deux consoles
 
-**Répété sur RHOAI 3.5.4 / OpenShift 4.20.46, le 30 novembre 2026.** Ce document décrit les écrans réellement parcourus. Les preuves sont dans `screenshots/` et le bilan dans [validation-report.md](validation-report.md). Le client `dps-demo` est en 3.5.0 : les différences de version doivent être annoncées au début.
+**Tu présentes depuis le navigateur, sans terminal.** Le cluster est déjà préparé. Tu montres ce qui existe dans **OpenShift AI**, puis les objets correspondants dans **OpenShift**. Tu changes ensuite de compte pour jouer le data scientist.
 
-## Avant l'arrivée des participants
+Les clics ci-dessous viennent de la répétition sur **RHOAI 3.5.4 / OpenShift 4.20.46**. Le client a décrit son environnement en 3.5.0 : l'annoncer dès le début. Les inférences, le rejet 429 et le rejet d'une clé révoquée sont montrés à partir de **preuves déjà obtenues**, pas comme des appels exécutés pendant cette séance.
 
-L'installation, le téléchargement des poids, le provisionnement SSO et la mise en route des métriques se font hors des 60 minutes. Exécuter les vérifications du README. Les deux modèles doivent être Ready et un appel doit réussir avec une clé consommateur récente.
+**Les trois fiches à garder ouvertes :** [connexion et mots de passe](connexion-et-acces.md), [ouvrir chaque ressource YAML](ressources-console-openshift.md), [observabilité pas à pas](observability.md).
 
-Préparer trois profils de navigateur : `admin`, `sopra-demo-user`, `sopra-no-access`. Le premier administre, le deuxième appartient au groupe `sopra-demo-users`, le troisième n'a aucun accès MaaS. Les deux derniers ont seulement la lecture du même projet consommateur : cela permet de comparer les droits MaaS sans changer de projet. Les identifiants privés sont dans `.state/<UID>/keycloak-users.credentials.json`, jamais dans le support projeté.
+## Avant la séance — préparer tes fenêtres, pas le cluster
 
-Si un seul profil est disponible, déconnecter **le SSO puis le dashboard**. Sinon, le SSO peut reconnecter automatiquement l'identité précédente. Toujours lire le nom en haut à droite avant une manipulation. Sur cette sandbox, le fournisseur est `rhbk` (Keycloak/OpenShift OAuth), pas Azure AD. Le scénario Azure AD doit reprendre les comptes/groupes du client et être validé sur son IdP.
+1. Ouvrir la fiche privée **ACCES-PRIVES.md** hors partage d'écran : [où la trouver](connexion-et-acces.md#1-récupérer-les-mots-de-passe-avant-le-partage-décran). Récupérer les mots de passe admin, data scientist et témoin.
+2. Dans une **fenêtre normale**, se connecter avec **admin**. Ouvrir deux onglets : [OpenShift AI](https://rh-ai.apps.ocp.rdbvd.sandbox203.opentlc.com) et [OpenShift](https://console-openshift-console.apps.ocp.rdbvd.sandbox203.opentlc.com).
+3. Garder une **fenêtre privée** pour le compte **sopra-demo-user**. Ce sera ton data scientist ; ce n'est pas un changement de perspective du compte admin.
+4. Dans OpenShift AI, vérifier que les deux modèles et l'abonnement **sopra-demo-standard** sont prêts. L'abonnement existe déjà : cette version du conducteur le consulte sans le supprimer ni en créer un doublon.
+5. Garder les captures et la [fiche des résultats](preuves-a-montrer.md) accessibles. Elles servent pour les inférences et si les anciens compteurs ont quitté la période de rétention.
 
-Ouvrir à l'avance : RHOAI, la console OpenShift, ce dépôt dans un éditeur, un terminal administrateur avec kubeconfig dédié, un terminal consommateur ne contenant que le chemin d'une clé. Utiliser les noms affichés dans les fichiers si `config/demo.yaml` n'a pas été personnalisé.
+Pendant la séance, tu ne réinstalles rien. Les scripts et commandes restent dans [l'annexe de l'équipe plateforme](installation-technique.md).
 
-Pour montrer une création d'abonnement en direct, lancer `python scripts/lifecycle.py reset-access --apply` avant l'atelier. Cela retire seulement les deux objets de gouvernance de la démo. Si l'on conserve l'installation prête, montrer le refus avec `sopra-no-access`, puis ouvrir l'abonnement existant en lecture/édition et **annuler**. Ne pas tenter de créer un doublon sous le même nom.
+## 00–05 min — Poser le décor et expliquer les deux consoles
 
-## 00–05 min — Expliquer la chaîne et les namespaces
+**Compte : admin.**
 
-**Dire :** « Un provider décrit comment joindre un backend. Un modèle externe décrit quel modèle de ce provider publier. MaaSModelRef est le point commun des deux parcours. L'autorisation et l'abonnement s'appliquent ensuite au même modèle et aux mêmes bénéficiaires. »
+**Où cliquer**
 
-Afficher ce schéma :
+1. Afficher l'onglet **OpenShift AI** et le nom de l'admin en haut à droite.
+2. Afficher ensuite l'onglet **OpenShift**, puis **Home → Search**.
 
-```text
-Externe : ExternalProvider ← ExternalModel ← MaaSModelRef
-Natif   : LLMInferenceService             ← MaaSModelRef
-                                              ↑       ↑
-                                   MaaSAuthPolicy   MaaSSubscription
-                                   sujets autorisés bénéficiaires + limites
-```
+**Quoi montrer**
 
-Les flèches indiquent ici les références dans les manifestes. L'ordre pratique de création est provider, modèle, référence, puis gouvernance. Il n'existe pas de pointeur systématique `MaaSAuthPolicy → MaaSSubscription`. Les deux ressources doivent correspondre par leurs modèles et leurs sujets/bénéficiaires. La console peut créer les deux à partir d'un seul formulaire, ce qui explique leur proximité dans l'interface.
+OpenShift AI est l'écran de travail des utilisateurs et des responsables de modèles. OpenShift montre les ressources techniques qui mettent ce service en œuvre.
 
-**Dire :** « `subjects` répond à qui est autorisé ; `owner` et `tokenRateLimits` répondent à qui bénéficie de l'abonnement et selon quelles limites. Un abonnement n'est pas une facture : les compteurs peuvent alimenter une imputation ou une facturation externe. »
+**Quoi dire**
 
-Montrer les namespaces :
+> « Nous allons regarder le même service sous deux angles. OpenShift AI sert à publier, accorder et consommer des modèles. OpenShift permet de voir précisément quels objets sont créés derrière ces écrans. Ensuite, je me connecterai avec un utilisateur sans droits administrateur. »
 
-- `ai-tenants` contient l'objet `AITenant/models-as-a-service`.
-- Son **statut** annonce `tenantNamespace: models-as-a-service` et la gateway `openshift-ingress/maas-default-gateway`.
-- `models-as-a-service` contient la policy, la subscription et `MaasTenantConfig/default-tenant`.
-- `sopra-maas-models` contient les deux publications et le nouveau runtime CPU.
-- `sopra-maas-consumer` est le projet de l'application consommatrice ; il ne contient pas le runtime.
-- `my-first-model` conserve le backend Llama existant.
+> « La démo utilise RHOAI 3.5.4. Votre cluster est annoncé en 3.5.0 ; je signalerai les limites et les différences à confirmer avec le support. »
 
-**Montrer en terminal :**
+**Le vocabulaire, en une phrase par objet**
 
-```bash
-oc get aitenant -A
-oc get aitenant models-as-a-service -n ai-tenants -o yaml
-oc get maasmodelref -n sopra-maas-models
-```
+- **LLMInferenceService** : le déploiement natif qui fait tourner notre nouveau modèle.
+- **ExternalProvider** : l'adresse et le mode de connexion d'un serveur de modèles déjà disponible.
+- **ExternalModel** : le modèle que l'on choisit sur ce serveur.
+- **MaaSModelRef** : le raccordement de l'un ou l'autre modèle au service MaaS.
+- **MaaSAuthPolicy** : qui est autorisé à accéder à quels modèles.
+- **MaaSSubscription** : l'abonnement dont bénéficie le groupe, avec ses modèles et limites de tokens.
 
-**Point pédagogique :** un groupe OpenShift n'est pas un tenant. La présente démo prouve le filtrage par groupe/utilisateur dans un tenant. Elle ne prétend pas tester l'isolation de deux tenants distincts. Pour ce second test, prévoir deux AITenant, deux gateways distinctes, des clés et des contrôles réseau adaptés.
+Ne pas lire toutes les lignes YAML. Pour chaque ressource, montrer son **nom**, son **namespace**, deux ou trois champs de **spec**, puis son **status**.
 
-## 05–15 min — Modèle externe : console, puis YAML
+## 05–15 min — Montrer le modèle natif
 
-**Compte : admin.** Dans RHOAI : **AI hub → Models → Deployments → External models (Tech Preview)**. Choisir le projet **Sopra — MaaS natif**, puis développer la flèche à gauche de **Sopra — Llama existant via ExternalModel**.
+### A. Dans OpenShift AI
 
-Montrer l'état Ready et les colonnes : provider, URL, chemin, authentification, nom du Secret, format, modèle cible et poids. Cliquer `View URL` et `View path` pour rendre les valeurs visibles. Cet écran est une consultation ; il ne propose pas de formulaire de création du provider.
+**Où cliquer**
 
-**Dire :** « Externe signifie externe au mécanisme de déploiement MaaS. Ici les poids et le serveur Llama restent dans notre cluster. MaaS les consomme comme une API. »
+1. **Projects → Sopra — MaaS natif → Deployments**.
+2. Repérer **Sopra — Qwen 0.5B natif CPU** et son état **Ready**.
+3. Ouvrir son menu **⋮ → Edit** pour expliquer le formulaire. Cette visite se termine par **Cancel → Discard**.
 
-![Détail du provider](screenshots/06-external-provider.jpg)
+**Quoi montrer / quoi saisir si le formulaire le demande**
 
-Ouvrir les fichiers `manifests/02-external/provider.yaml`, `model.yaml`, `maasmodelref.yaml`. Expliquer chaque valeur :
+Dans **Model details**, choisir **URI** pour la source et **Generative AI model** pour le type. Si le champ URI est vide lors de cette visite, la valeur du modèle est :
 
-1. Provider `metadata.name = sopra-llama-provider`, `namespace = sopra-maas-models` : identité Kubernetes et périmètre des références.
-2. `spec.provider = openai` : adaptateur de protocole ; cela n'implique pas un appel au service public OpenAI.
-3. `spec.endpoint = sopra-llama-backend.<domaine-ingress>` : **hostname seul**, sans `https://` ni chemin. Le script remplace le domaine d'exemple.
-4. `spec.auth.type = apikey`, `secretRef.name = sopra-llama-provider-key` : credential du **backend**, différent de la clé MaaS du consommateur. Montrer la référence, jamais le contenu du Secret.
-5. Le Secret contient une entrée `api-key` et le label `inference.llm-d.ai/ipp-managed: "true"`. Sans ce label, notre premier appel a renvoyé HTTP 500 « credentials not found ».
-6. ExternalModel `modelName = sopra-llama-external` : identifiant publié ; `externalProviderRefs[].ref.name = sopra-llama-provider` ; `targetModel = llama-32-3b-instruct` : identifiant réellement servi par vLLM ; `apiFormat = openai-chat` ; `path = /v1/chat/completions` ; `weight = 100` pour l'unique provider.
-7. MaaSModelRef `spec.modelRef.kind = ExternalModel`, `name = sopra-llama-external` : raccordement à MaaS.
+`hf://Qwen/Qwen2.5-0.5B-Instruct:7ae557604adf67be50417f59c2c2f167def9a775`
 
-**Particularité testée :** le contrôleur installé génère HTTPS/443 pour le provider et n'a pas appliqué les annotations de port/TLS essayées pour joindre directement le backend HTTP. Le kit ajoute donc une petite façade HTTPS **authentifiée**, sans modifier le Llama original. Le Service KServe est aussi headless : son DNS pointe sur les pods ; le script utilise alors le `targetPort` 8080, et non le port virtuel 80. L'expliquer comme adaptation de laboratoire, pas comme template certifié Red Hat.
+Décocher **Create a connection to this location**, puis **Next** pour continuer la visite sans créer de connexion.
 
-La création équivalente se fait par `python scripts/demo.py external --apply`, ou par import des objets rendus dans OpenShift. Les Secrets et le domaine sont préparés par le script. **Ne pas appliquer le provider d'exemple contenant `apps.example.com` tel quel.**
+Dans **Model deployment**, lire : nom **Sopra — Qwen 0.5B natif CPU**, nom de ressource **sopra-qwen-05b**, méthode **LLM inference service**, profil **Sopra — CPU démo**, **1** réplique. Le runtime utilise 2 CPU / 6 GiB réservés, avec limites à 4 CPU / 12 GiB, sans GPU.
 
-**Preuve :** montrer `Ready`, puis rappeler que l'appel réel sera fait avec une clé utilisateur à la séquence 35–48 min. Un état Ready seul ne prouve pas que le backend répond.
+Dans **Advanced settings**, montrer **Add as AI asset endpoint** et **Publish as MaaS**, cochés. Terminer par **Cancel → Discard**, pas par une mise à jour.
 
-## 15–25 min — Modèle natif : formulaire et YAML
+**À connaître :** le formulaire affiche une configuration d'accélération générique qui ne restitue pas entièrement notre runtime CPU personnalisé. On explique la publication dans cette UI ; on lit la configuration exacte dans le YAML ci-dessous.
 
-**Compte : admin.** RHOAI : **Projects → Sopra — MaaS natif → Deployments**. Montrer le modèle Ready et le profil **Sopra — CPU démo**. Menu `⋮ → Edit` pour parcourir les valeurs ; cette visite n'a pas besoin de créer un deuxième serveur.
+**Quoi dire**
 
-Dans **Model details** :
+> « Ce modèle est déployé nativement avec LLMInferenceService. Il fait une vraie génération de texte sur CPU. La publication MaaS permet ensuite de le proposer aux utilisateurs avec des droits et des limites. »
 
-- `Model location` : choisir **URI**.
-- `URI` : `hf://Qwen/Qwen2.5-0.5B-Instruct:7ae557604adf67be50417f59c2c2f167def9a775`.
-- `Create a connection to this location` : décocher pour ce parcours de consultation ; la source est déjà dans le YAML.
-- `Model type` : **Generative AI model**.
-- Cliquer **Next**.
+![Publication MaaS du natif](screenshots/05-publication-native.jpg)
 
-Dans **Model deployment** :
+### B. Dans la console OpenShift : le serveur, puis son raccordement
 
-- `Project` : `sopra-maas-models` ; `Model deployment name` : **Sopra — Qwen 0.5B natif CPU** ; `Resource name` : `sopra-qwen-05b`.
-- `Deployment method` : **LLM inference service**. Le type ne se change pas sur le déploiement existant.
-- `Hardware profile` : **Sopra — CPU démo** ; CPU request 2, limit 4 ; mémoire request 6 GiB, limit 12 GiB ; aucun GPU.
-- `Replica count` : **1**.
-- Le champ `Accelerator configuration` de l'édition observée affiche un libellé générique « Distributed inference with llm-d ». Il ne restitue pas fidèlement tout le runtime CPU personnalisé. **Ne pas valider une modification graphique de ce modèle.**
+**Où cliquer**
 
-Dans **Advanced settings** :
+1. **Home → Search** ; sélectionner le projet **sopra-maas-models**.
+2. Dans le sélecteur **Resources / Type to filter**, rechercher et cocher **LLMInferenceService**.
+3. Cliquer **sopra-qwen-05b → YAML**.
+4. Montrer `kind: LLMInferenceService`, `spec.model.uri`, `spec.router.gateway.refs` et `status.conditions` avec **Ready = True**.
+5. Revenir à **Home → Search**. Décocher le type précédent, sélectionner **MaaSModelRef** et ouvrir **sopra-qwen-05b → YAML**.
+6. Montrer `spec.modelRef.kind: LLMInferenceService` et `name: sopra-qwen-05b`.
 
-- `Add as AI asset endpoint` : coché.
-- `Publish as MaaS` : coché. Lire le texte qui explique l'exposition via la gateway.
-- `Token authentication` est désactivé dans ce parcours ; cela ne désactive pas l'authentification MaaS sur la gateway.
-- Montrer les variables CPU déjà définies. Les arguments, certificats et ressources de référence sont détaillés dans [yaml-explained.md](yaml-explained.md).
-- **Next → Review**, puis **Cancel → Discard**, sans `Update deployment`.
+Les [liens directs vers les YAML](ressources-console-openshift.md) évitent de refaire la recherche si le temps manque. Ne pas cliquer **Save** pendant cette lecture.
 
-![Publication native](screenshots/05-publication-native.jpg)
+**Quoi dire**
 
-Ouvrir `manifests/02-model/llminferenceservice.yaml` : `kind: LLMInferenceService`, image vLLM CPU, poids épinglés, `--model /mnt/models`, deux noms servis dont l'alias MaaS, gateway et sondes HTTPS. Montrer ensuite `maasmodelref.yaml` avec `kind: LLMInferenceService`.
+> « Le premier objet fait tourner le modèle. Le deuxième le référence dans MaaS. Dans ce parcours natif, je n'ai pas à décrire un provider externe. Les droits et les quotas viendront ensuite. »
 
-**Dire :** « Le parcours de publication est plus direct : plus de provider, d'adaptateur externe ou de modèle externe à écrire. Le déploiement natif et la référence MaaS restent nécessaires, ainsi que la gouvernance commune. »
+## 15–25 min — Montrer le modèle existant exposé comme externe
 
-Le déploiement reproductible utilise `python scripts/demo.py native --apply`. Dans OpenShift, **Home → Search** permet d'ouvrir le LLMInferenceService puis l'onglet YAML ; l'import YAML permet aussi de le créer. Ne pas annoncer que notre configuration CPU avancée est entièrement éditable par le formulaire RHOAI.
+### A. Dans OpenShift AI
 
-## 25–35 min — Refus sans abonnement, puis attribution admin
+**Compte : admin. Où cliquer**
 
-**Compte consommateur sans abonnement après reset, ou compte témoin.** **Gen AI studio → API keys → Create API key**. Montrer le message « No subscriptions available » et la demande de contacter un administrateur. Le sélecteur Subscription et la création sont bloqués. Annuler.
+1. **AI hub → Models → Deployments → External models (Tech Preview)**.
+2. Choisir le projet **Sopra — MaaS natif** (`sopra-maas-models`). Ce projet contient nos deux publications, malgré son libellé.
+3. Développer la flèche à gauche de **Sopra — Llama existant via ExternalModel**.
+4. Montrer **Ready**, le provider, **View URL**, **View path**, le format et le modèle cible. Laisser la valeur du Secret cachée.
 
-![Sans abonnement](screenshots/01-sans-abonnement.jpg)
+**Quoi dire**
 
-**Dire :** « L'utilisateur ne peut pas s'accorder un abonnement. La procédure interne est de demander au responsable MaaS l'ajout du groupe au modèle et à l'offre de consommation. »
+> « Externe veut dire que MaaS consomme un serveur déjà disponible. Ici, le serveur Llama reste dans notre cluster. Nous le publions comme une API, sans redéployer son modèle. »
 
-**Compte admin.** **Settings → MaaS governance → Subscriptions → Create subscription**. Sur un état remis à zéro, remplir :
+![Publication externe](screenshots/06-external-provider.jpg)
 
-1. `Name` : **sopra-demo-standard**. Vérifier le resource name proposé ; conserver le même pour le replay YAML.
-2. `Description` : **Atelier Sopra : deux modèles, 256 tokens par minute et par modèle.**
-3. `Priority` : **5**. Expliquer qu'il s'agit d'une priorité de sélection de subscription, pas d'une priorité GPU.
-4. `Groups` : choisir **sopra-demo-users**. Ne pas sélectionner `rhods-admins` ni le compte témoin.
-5. `Add models` : ajouter **Sopra — Qwen 0.5B natif CPU** et **sopra-llama-external**, puis **Add models**.
-6. Pour chaque ligne : **Add token limit**, remplacer **1000** par **256**, conserver **1**, changer **hour** en **minute**, puis **Save**.
-7. `Create authorization policy` : laisser coché. Expliquer que cette case crée **un second objet**, avec les mêmes groupes et modèles.
-8. Cliquer **Create subscription**. Attendre la réconciliation, puis ouvrir le détail et constater **Ready**. Un état transitoire ne doit pas être présenté comme un échec définitif.
+### B. Dans OpenShift : lire les trois objets créés
+
+Utiliser **Home → Search**, projet **sopra-maas-models**, puis ouvrir chaque type et son onglet **YAML**.
+
+**1. ExternalProvider → sopra-llama-provider**
+
+Montrer `provider: openai`, `endpoint` et `auth.secretRef.name: sopra-llama-provider-key`.
+
+> « Ce provider décrit comment joindre le serveur. OpenAI désigne ici le format d'API. La référence au Secret est l'identifiant utilisé entre la plateforme et le backend ; ce n'est pas la clé du data scientist. »
+
+**2. ExternalModel → sopra-llama-external**
+
+Montrer `modelName: sopra-llama-external`, `externalProviderRefs[].ref.name: sopra-llama-provider`, `targetModel: llama-32-3b-instruct`, `path: /v1/chat/completions`, `apiFormat: openai-chat` et `weight: 100`.
+
+> « Je choisis un modèle précis chez ce provider. L'alias présenté au consommateur peut être différent du nom réellement servi par le backend. »
+
+**3. MaaSModelRef → sopra-llama-external**
+
+Montrer `spec.modelRef.kind: ExternalModel` et `name: sopra-llama-external`.
+
+> « Nous retrouvons le même point d'entrée MaaS que pour le natif. À partir de là, nous appliquons les mêmes principes de droits et de limites. »
+
+**Si on te demande pourquoi l'endpoint est HTTPS :** une façade HTTPS authentifiée a été ajoutée pour ce laboratoire, car le contrôleur testé attendait ce transport. Le Llama original n'a pas été modifié. Les détails sont dans [les limites](known-limitations.md).
+
+## 25–35 min — Expliquer l'autorisation et l'abonnement
+
+### A. Dans OpenShift AI : qui peut utiliser quoi ?
+
+**Compte : admin. Où cliquer**
+
+1. **Settings → MaaS governance → Subscriptions**.
+2. Cliquer **sopra-demo-standard**.
+3. Montrer le groupe **sopra-demo-users**, les **deux modèles**, la limite **256 tokens / 1 minute** de chacun et l'état prêt.
+4. Revenir à la gouvernance et ouvrir **Authorization policies**, puis **sopra-demo-standard-policy**.
+5. Montrer les mêmes modèles et le même groupe.
+
+**Quoi dire**
+
+> « La policy autorise le groupe à accéder aux modèles. L'abonnement lui attribue une offre et des limites d'utilisation. Il faut que les bénéficiaires et les modèles soient cohérents dans les deux objets. L'abonnement n'est pas une facture : la consommation peut servir ensuite à l'imputation des coûts. »
 
 ![Abonnement prêt](screenshots/04-abonnement-ready.jpg)
 
-Ouvrir l'onglet **Authorization policies** : l'objet créé automatiquement est **sopra-demo-standard-policy**. Dans OpenShift ou au terminal :
+### B. Dans OpenShift : comparer les deux YAML
 
-```bash
-oc get maasauthpolicy sopra-demo-standard-policy -n models-as-a-service -o yaml
-oc get maassubscription sopra-demo-standard -n models-as-a-service -o yaml
-```
+**Où cliquer**
 
-Comparer `subjects.groups` de la policy avec `owner.groups` de la subscription et les deux listes `modelRefs`. Les YAML correspondants sont dans `manifests/03-governance/`. Pour la procédure interne indépendante de l'UI, appliquer ces deux fichiers via la phase `governance`. Si la policy existe déjà et est gérée séparément, décocher sa création automatique dans le formulaire pour éviter un doublon.
+1. **Home → Search**, projet **models-as-a-service**.
+2. Type **MaaSAuthPolicy**, objet **sopra-demo-standard-policy → YAML** : montrer `spec.subjects.groups` et `spec.modelRefs`.
+3. Type **MaaSSubscription**, objet **sopra-demo-standard → YAML** : montrer `spec.owner.groups`, `spec.modelRefs`, `tokenRateLimits.limit: 256`, `window: 1m` et `priority: 5`.
 
-Après une recréation UI consécutive au reset du kit, exécuter `python scripts/lifecycle.py adopt-governance --apply`. La commande vérifie les deux spécifications et l'historique avant de remettre le label de gestion ; la prochaine application YAML peut alors reprendre ces mêmes objets. Si les valeurs diffèrent, corriger le formulaire ou adapter explicitement le scénario : l'adoption est refusée.
+**Quoi dire**
 
-Le contrôle testé refuse au consommateur la création de MaaSSubscription, la modification du modèle et la lecture du Secret provider. La lecture du projet consommateur comprend une petite Role sur `ogxservers.ogx.io`, requise par le contrôle d'accès du catalogue dans cette version. Le namespace du modèle n'est pas partagé avec lui.
+> « Nous voyons deux objets séparés. Ils référencent les mêmes modèles et le même groupe ; ils ne forment pas une chaîne où la policy pointerait obligatoirement vers l'abonnement. La priorité concerne la sélection d'abonnement, pas la puissance du GPU. »
 
-## 35–48 min — Catalogue, clé, deux inférences, révocation
+![Quota dans le YAML OpenShift](screenshots/14-yaml-abonnement.jpg)
 
-**Compte : sopra-demo-user.** Recharger **Gen AI studio → AI asset endpoints**, projet **Sopra — Application consommatrice**. Montrer les deux lignes Ready et l'identifiant complet du natif `publishers/sopra-maas-models/models/sopra-qwen-05b`.
+### C. Expliquer le formulaire d'attribution sans toucher à la démo prête
 
-![Catalogue filtré](screenshots/09-catalogue-utilisateur.jpg)
+Si tu veux montrer **où remplir**, ouvrir **Subscriptions → Create subscription**, parcourir le formulaire, puis **Cancel**. L'abonnement du scénario existe déjà : ne pas valider une création homonyme.
 
-Cliquer **View** sur le natif : montrer l'URL externe et le sélecteur d'abonnement. Le bouton **Generate API key** de cette fenêtre produit une clé temporaire. Pour démontrer explicitement nom, date et scope, fermer la fenêtre et utiliser le menu **Gen AI studio → API keys**. Le lien de la fenêtre pointait vers l'ancien chemin `/maas/tokens` ; privilégier le menu actuel `/maas/keys-and-subs`.
+Les valeurs du scénario sont :
 
-Cliquer **Create API key** :
+1. **Name / Resource name** : `sopra-demo-standard`.
+2. **Description** : `Atelier Sopra : deux modèles, 256 tokens par minute et par modèle.`
+3. **Priority** : `5`.
+4. **Groups** : `sopra-demo-users`.
+5. **Add models** : ajouter le Qwen natif et `sopra-llama-external`.
+6. Pour chaque modèle, **Add token limit** : `256`, `1`, **minute**, puis **Save** dans cette petite fenêtre.
+7. **Create authorization policy** : coché ; expliquer que cela crée aussi le deuxième objet.
+8. Pour cette visite de formulaire : **Cancel**. Dans une vraie procédure d'attribution d'une nouvelle offre avec un nom libre : **Create subscription**, puis vérifier les deux objets prêts.
 
-- `Name` : **sopra-atelier-01** (ou un nom daté si une clé homonyme existe déjà).
-- `Description` : **Clé utilisateur pour la répétition et le test de révocation.**
-- `Subscription` : **sopra-demo-standard**. Montrer immédiatement les deux modèles et leurs limites : c'est le scope visible de la clé.
-- `Expiration` : **On date** ; choisir **demain**, selon l'horloge de la séance. Lors du test : 1 décembre 2026. Ne pas recopier cette date lors d'un atelier ultérieur.
-- Cliquer **Create API key**, copier la clé une seule fois dans un fichier privé, puis fermer. Ne jamais projeter `Show API key` ni enregistrer un secret dans une capture.
+Pour donner accès à un nouveau modèle à un groupe dans une offre existante, l'admin doit vérifier **les deux ressources** : autoriser le modèle dans la policy et l'ajouter avec sa limite dans la subscription. La case de création automatique ne doit pas être présentée comme une synchronisation permanente de leurs modifications.
 
-![Scope et expiration](screenshots/07-cle-scope-expiration.jpg)
+## 35–45 min — Se connecter comme data scientist et créer une clé
 
-Dans le terminal **utilisateur**, utiliser les commandes `client.py models`, puis `chat` du README. Montrer les réponses HTTP 200, le texte généré et `usage.prompt_tokens`, `completion_tokens`, `total_tokens`. Le premier appel natif a produit « Hello! How can I assist you today? » et 46 tokens au total ; l'externe « Hello. » et 45 tokens. Ces valeurs sont des preuves de répétition, pas une promesse de réponse identique sur toute version.
+### A. Changer réellement d'identité
 
-Le script utilise `curl` et l'API OpenAI Chat Completions. Il n'utilise aucun jeton admin. Son URL est `/v1/chat/completions`, son champ `model` vient du catalogue, ses `messages` portent un rôle `user`, `max_tokens` borne la réponse, `stream` vaut false pour faciliter la lecture du compteur final.
+**Où cliquer**
 
-Révocation : menu `⋮` de **sopra-atelier-01 → Revoke**, retaper **sopra-atelier-01**, puis **Revoke**. Refaire exactement l'appel avec le même fichier : **HTTP 403 observé**. Créer **sopra-atelier-02**, même abonnement et expiration ; enregistrer dans un nouveau fichier ; refaire l'appel : **HTTP 200 observé**. `Clear all filters` permet de revoir la clé `Revoked`, masquée par le filtre initial.
+1. Passer à la **fenêtre privée** préparée pour le data scientist.
+2. Si nécessaire, ouvrir OpenShift AI, choisir **rhbk**, saisir **sopra-demo-user** et son mot de passe depuis la fiche privée.
+3. Vérifier **sopra-demo-user** en haut à droite.
+4. **Gen AI studio → AI asset endpoints** ; projet **Sopra — Application consommatrice**.
+5. Montrer les deux modèles. Cliquer **View** sur le natif pour montrer l'URL et le nom complet du modèle, puis fermer la fenêtre.
 
-![Rotation](screenshots/11-rotation-cles.jpg)
+**Quoi dire**
 
-## 48–55 min — Quota et observabilité
+> « Je suis maintenant le consommateur. Je vois les modèles qui me sont accordés. Je n'ai pas besoin d'accéder au namespace où tourne le serveur ni de connaître son mot de passe backend. »
 
-Commencer une fenêtre de consommation fraîche. Lancer la commande `client.py rate-limit` sur le natif. Elle est bornée et imprime les statuts. Montrer **200 → 429 → attente → 200**. Le comptage dépend des tokens effectivement retournés ; un petit dépassement peut être constaté avant le rejet de la requête suivante. Cela ne constitue pas un plafond de facturation instantané garanti.
+![Catalogue du consommateur](screenshots/09-catalogue-utilisateur.jpg)
 
-**Compte consommateur : Observe & monitor → Dashboard → Usage (logs)**. Choisir **Last 30 minutes**, puis **Refresh**. Garder Subscription/Model sur **All**, ou sélectionner l'abonnement et le modèle. Lire **Total tokens**, **Total requests**, **Total rate limited**, **Success rate**. Le screenshot de répétition montre 367 tokens, 11 requêtes et 1 limitation ; les erreurs rencontrées pendant la préparation expliquent le taux de succès inférieur à 100 %.
+### B. Créer une clé depuis le bon écran
 
-![Usage personnel](screenshots/08-consommation-utilisateur.jpg)
+**Où cliquer et quoi remplir**
 
-Ouvrir **API keys → Subscriptions → sopra-demo-standard** pour les limites configurées. **Dire :** « Nous voyons notre consommation et les limites. Cette vue ne fournit pas ici un compteur garanti de tokens restants dans la fenêtre en cours. » Aucun en-tête `Retry-After` ou `RateLimit-*` n'a été reçu dans nos tests ; ne pas promettre ces en-têtes.
+1. **Gen AI studio → API keys → Create API key**. Utiliser ce menu, plutôt que le lien ancien éventuellement présent dans la fenêtre d'endpoint.
+2. **Name** : `sopra-atelier-JJMMAAAA-01`, en remplaçant la date pour la séance. Ajouter un suffixe si ce nom existe déjà.
+3. **Description** : `Démonstration utilisateur MaaS`.
+4. **Subscription** : `sopra-demo-standard`. Montrer les deux modèles et les limites qui apparaissent.
+5. **Expiration** : **On date**, puis **demain** dans le calendrier. Ne pas reprendre la date du screenshot de novembre 2026.
+6. **Create API key**. Hors projection de la valeur, utiliser le bouton de copie si tu souhaites la conserver dans ton espace privé, puis fermer. Ne pas activer **Show API key** pendant le partage.
+7. Montrer dans la liste le nom de la clé, son état, son abonnement et son expiration.
 
-**Compte témoin :** même projet, catalogue vide, API de catalogue `data: []`, **Usage (logs)** à zéro. Montrer la capture si le changement de profil dépasse le timing. Le message vide du catalogue suggère de déployer un modèle : c'est une incohérence UX à signaler au client, distincte du message clair des clés.
+**Quoi dire**
 
-**Compte admin :** **Observe & monitor → Dashboard → All usage (logs)**. Choisir **Last 6 hours** pour couvrir la répétition, puis montrer les filtres **User**, **Subscription**, **Model**, **View by**. La capture administrateur présente 413 tokens, 13 requêtes, 1 limitation et 1 utilisateur actif. L'onglet **Usage (logs)** reste la vue personnelle, même pour un admin ; **Usage** est une autre vue fondée sur les métriques. Au terminal, montrer les ressources Kuadrant/Limitador générées :
+> « Mon mot de passe m'a permis d'entrer dans la console. Cette clé sert à l'application qui appelle les modèles. Elle est rattachée à l'abonnement sélectionné et a sa propre expiration. Je conserve sa valeur au moment de la création. »
 
-```bash
-oc get tokenratelimitpolicy -n sopra-maas-models
-oc get tokenratelimitpolicy maas-trlp-sopra-qwen-05b -n sopra-maas-models -o yaml
-oc get limitador -n kuadrant-system
-oc get opentelemetrycollector,persesdashboard,lokistack -n redhat-ods-monitoring
-```
+![Abonnement, modèles et expiration de la clé](screenshots/07-cle-scope-expiration.jpg)
 
-Expliquer le chemin : gateway → contrôle Kuadrant/Authorino → compteurs Limitador ; logs structurés d'usage → collecteur OpenTelemetry → Loki → dashboard filtré par l'identité. Le total utilisateur validé provient des logs d'usage, pas de simples logs de démarrage vLLM. Le kit n'active pas la journalisation des prompts du nouveau runtime.
+### C. Montrer les résultats d'inférence déjà obtenus
 
-## 55–60 min — Limites, support et prochaines étapes
+Ouvrir la [fiche des preuves](preuves-a-montrer.md), préparée dans la documentation, sans lancer de commande.
 
-Afficher [known-limitations.md](known-limitations.md). Répondre explicitement :
+> « Pour cette présentation, nous restons dans les deux consoles. Voici les résultats de la répétition : une vraie requête avec une clé non administrateur a répondu en 200 sur chaque modèle. Je ne suis pas en train de déclencher un nouvel appel. »
 
-- RHOAI de la démo : **3.5.4** ; client : **3.5.0**. Rejouer sur sa version avant de conclure à un comportement identique.
-- Mémoire : montrer les requests/limits réels et distinguer gateway, traitement du payload, backend et observabilité. Les valeurs du kit sont celles d'un laboratoire mono-nœud, pas un dimensionnement de production.
-- Hostname : la gateway MaaS est exposée par une Route HTTPS et un hostname déclaré. Le cluster a un ingress avec LB ; le cas d'un cluster entièrement sans LB externe n'a pas été reproduit.
-- Les références de bugs de mémoire/hostname et leur cible supposée 3.5.1 demandent une confirmation de livraison. Au 30 novembre 2026, 3.5.1 n'est plus une version future. Ne pas annoncer une roadmap à sa place.
-- Les cases **04541689** et **04541847** restent à rapprocher des réponses privées du support. Aucun accès à ces cases n'a été utilisé.
-- Les manifestes livrés sont adaptés et testés, **pas certifiés ni validés par le support Red Hat**.
+Montrer **200**, la phrase générée et les tokens : **46** pour le natif, **45** pour le Llama externe. Un badge Ready est utile, mais c'est cette réponse qui prouve qu'une génération a eu lieu.
 
-Terminer en indiquant les trois fichiers à utiliser : README pour rejouer, ce conducteur pour présenter, YAML expliqués pour adapter. Les critères satisfaits et les limites restantes sont explicitement consignés dans le rapport de validation.
+### D. Révoquer la clé créée pendant la séance
 
-## Geste commun : consulter ou créer un YAML dans OpenShift
+Dans **API keys**, menu **⋮ → Revoke** de la clé de cette séance. Retaper son nom exact, puis **Revoke**. Si la ligne disparaît, **Clear all filters** permet de revoir les clés révoquées. Créer au besoin une nouvelle clé suffixée `-02` avec le même abonnement et une nouvelle date adaptée.
 
-Avec l'admin, **Home → Search**. Dans le sélecteur de ressources `Type to filter`, taper le kind exact, cocher la ressource, fermer le sélecteur. Choisir le projet en haut ou garder All Projects ; cliquer le nom de l'objet, puis **YAML**. Le parcours a été vérifié avec `MaaSSubscription/sopra-demo-standard`.
+> « Je peux retirer un accès applicatif sans modifier mon compte de connexion. Pendant la répétition, l'ancienne clé a été rejetée en 403 et la nouvelle acceptée en 200. Ici, nous montrons la révocation dans l'interface et la preuve historique du test. »
 
-Répéter pour `ExternalProvider`, `ExternalModel`, `MaaSModelRef`, `LLMInferenceService`, `MaaSAuthPolicy`, `AITenant` et `Gateway`, en choisissant le namespace indiqué dans ce document. Pour créer : bouton **Create <kind>** de la recherche, ou import YAML de la console. Renseigner `apiVersion`, `kind`, `metadata.name`, `metadata.namespace` et `spec` à partir du fichier rendu ; ne pas recopier `status`, UID, resourceVersion ou managedFields d'un export brut.
+## 45–53 min — Montrer l'observabilité avec le bon compte
 
-Pour une ressource déjà créée, montrer le YAML sans cliquer Save. Pour une création réelle, utiliser le nom exact du scénario et importer une seule fois ; au replay, les scripts convergent vers les mêmes objets. Ne jamais ouvrir la valeur d'un Secret pendant le partage d'écran.
+### A. Data scientist : sa consommation
+
+**Où cliquer**
+
+1. Dans la fenêtre **sopra-demo-user**, **Observe & monitor → Dashboard**.
+2. Ouvrir **Usage (logs)**.
+3. En haut, choisir **Last 6 hours**, puis **Refresh**, si la répétition est encore dans cette plage.
+4. Garder **Subscription = All**, **Model = All**, **View by = By model** pour commencer. Montrer ensuite comment filtrer l'abonnement ou un modèle.
+5. Lire **Total tokens**, **Total requests**, **Total rate limited**, **Success rate**.
+
+**Quoi dire**
+
+> « Cette vue montre mon usage, avec les limites rencontrées. Les tokens sont une unité de consommation du modèle, pas un montant facturé. Les valeurs correspondent à la période choisie. »
+
+Si les compteurs sont vides, ne pas prétendre que la clé ne fonctionne pas : aucun nouvel appel n'est lancé dans cette séance. Montrer la capture de répétition : **367 tokens, 11 requêtes, 1 limitation**. Les données historiques peuvent aussi avoir dépassé la rétention ; la capture conserve la preuve.
+
+![Consommation personnelle enregistrée pendant la répétition](screenshots/08-consommation-utilisateur.jpg)
+
+Ouvrir **Gen AI studio → API keys → Subscriptions** et l'abonnement pour retrouver **256 tokens / minute**.
+
+> « Je peux voir la limite configurée et ma consommation. Cette interface ne fournit pas ici un compteur garanti de tokens restants dans la minute courante. »
+
+### B. Admin : l'ensemble des consommateurs
+
+Revenir à la **fenêtre normale admin**, OpenShift AI → **Observe & monitor → Dashboard → All usage (logs)**. Choisir une période couvrant les appels, puis montrer les filtres **User**, **Subscription**, **Model**. Choisir `sopra-demo-user` dans User si cette valeur est disponible dans la plage.
+
+> « L'administrateur peut analyser l'usage de l'ensemble des consommateurs. L'utilisateur retrouve sa vue personnelle. Attention : l'onglet Usage (logs) reste personnel même pour l'admin ; pour la vue globale, je choisis All usage (logs). »
+
+### C. OpenShift : où sont la limite et les composants ?
+
+Dans **Home → Search**, projet **sopra-maas-models**, ouvrir **TokenRateLimitPolicy → maas-trlp-sopra-qwen-05b → YAML**. Montrer `status.conditions` : **Accepted = True** et **Enforced = True**.
+
+> « L'abonnement est traduit en une règle technique appliquée à la gateway. Kuadrant porte cette règle et Limitador gère les compteurs. »
+
+Passer au projet **kuadrant-system**, type **Limitador**, objet **limitador** ; puis au projet **redhat-ods-monitoring**, type **LokiStack**, objet **usage**. Montrer leur état, sans lire toute leur configuration.
+
+> « Ces composants assurent le comptage et la conservation des événements d'usage. Les journaux des pods servent au diagnostic technique ; le dashboard sert à lire la consommation attribuée aux utilisateurs. »
+
+Montrer la séquence historique **200 → 429 → attente → 200** dans la fiche des preuves. Pour les journaux de pods et les autres écrans : [fiche observabilité détaillée](observability.md).
+
+## 53–57 min — Montrer le témoin et la gouvernance du tenant
+
+### A. Un utilisateur sans abonnement
+
+Finir les opérations du data scientist, puis fermer **toutes** les fenêtres privées. En ouvrir une nouvelle et se connecter avec **sopra-no-access** ([procédure](connexion-et-acces.md#4-passer-au-compte-témoin-sans-accès)).
+
+1. **Gen AI studio → AI asset endpoints**, même projet consommateur : catalogue vide.
+2. **Gen AI studio → API keys → Create API key** : message **No subscriptions available**, avec demande de contacter un admin. Annuler.
+3. **Observe & monitor → Dashboard → Usage (logs)** : aucune consommation pour ce compte témoin pendant la répétition.
+
+> « Voir le projet ne donne pas automatiquement accès aux modèles. Cet utilisateur doit demander un abonnement à l'administrateur. Le formulaire de clé l'explique ; le message du catalogue vide est moins clair et suggère de déployer un modèle. »
+
+![Création de clé bloquée sans abonnement](screenshots/01-sans-abonnement.jpg)
+
+### B. Tenant et gateway dans OpenShift, avec l'admin
+
+Dans la fenêtre admin OpenShift :
+
+1. **Home → Search**, projet **ai-tenants**, type **AITenant**, objet **models-as-a-service → YAML**.
+2. Montrer dans `status` le `tenantNamespace: models-as-a-service` et la gateway associée.
+3. Projet **openshift-ingress**, type **Gateway**, objet **maas-default-gateway → YAML** : montrer le hostname, les listeners HTTPS et `allowedRoutes`.
+
+> « Le tenant organise la gouvernance du service. Son namespace contient les accès et abonnements ; les modèles tournent dans un namespace applicatif distinct. La gateway est leur porte d'entrée. Cette démo valide deux utilisateurs dans un seul tenant : elle ne prouve pas l'isolation de deux tenants différents. »
+
+## 57–60 min — Répondre clairement et conclure
+
+**Quoi dire**
+
+> « Le natif raccourcit l'onboarding : un LLMInferenceService et sa référence MaaS. Pour le serveur existant, nous ajoutons un provider et un modèle externe. Les deux partagent ensuite l'autorisation, l'abonnement et l'observabilité. »
+
+> « Les preuves montrent deux inférences réelles, une limite appliquée et une révocation effective. Notre visite d'aujourd'hui se fait uniquement dans les consoles ; les appels sont ceux de la répétition documentée. »
+
+> « Pour vos incidents 3.5.0 de mémoire et de hostname, nous ne déduisons pas un correctif de cette démo 3.5.4. Les cases 04541689 et 04541847 restent les références pour confirmer la version corrigée. Une cible 3.5.1 annoncée n'est pas une preuve de livraison. »
+
+À remettre aux équipes : ce conducteur, [les YAML à retrouver dans OpenShift](ressources-console-openshift.md), [le guide de connexion](connexion-et-acces.md) et [les limites documentées](known-limitations.md). Les manifestes sont adaptés et testés dans ce laboratoire, sans certification annoncée du support Red Hat.

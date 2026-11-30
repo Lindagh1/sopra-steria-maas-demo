@@ -2,6 +2,8 @@
 
 Environnement : sandbox203, RHOAI 3.5.4, OpenShift 4.20.46. Les appels utilisent une clé créée dans la console par **sopra-demo-user**, utilisateur non administrateur. Les captures et JSON sont des preuves de cette répétition, pas des sorties simulées.
 
+**Format de présentation actuel :** le [conducteur](conducteur-demo-sandbox203.md) a été réécrit pour utiliser uniquement OpenShift AI et OpenShift, sans terminal. Il montre les ressources et la gestion des clés dans les consoles ; les appels décrits dans ce rapport restent les résultats de la répétition. Aucun nouvel appel n'est implicite lors de la lecture d'un résultat ou de la création d'une clé.
+
 ## Résultats positifs
 
 1. Connexion réelle OpenShift OAuth/Keycloak des deux consommateurs. Le témoin possède la même visibilité du projet mais n'appartient pas au groupe MaaS.

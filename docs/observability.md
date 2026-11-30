@@ -1,46 +1,120 @@
-# Montrer la consommation et diagnostiquer une limitation
+# Observabilité — où cliquer, quoi lire et quoi dire
 
-## Consommateur
+Cette fiche ne nécessite **aucun terminal**. Garder la fenêtre privée du data scientist et la fenêtre normale de l'admin distinctes. La présentation montre les écrans et les résultats de la répétition ; elle n'envoie pas de nouvelle requête d'inférence.
 
-**Observe & monitor → Dashboard → Usage (logs)**. Choisir une plage couvrant les appels, puis **Refresh**. Les filtres sont Subscription, Model et View by. Lire Total tokens, Total requests, Total rate limited et Success rate.
+## 1. Le data scientist voit sa propre consommation
 
-La répétition a montré **367 tokens, 11 requêtes et 1 limitation** pour `sopra-demo-user`. Le témoin `sopra-no-access` a vu zéro token et zéro requête sur la même plage. Les captures sont des instantanés : les totaux changent avec les appels suivants et la fenêtre choisie.
+**Compte : sopra-demo-user. Console : OpenShift AI.**
 
-![Consommation personnelle](screenshots/08-consommation-utilisateur.jpg)
+**Où cliquer**
 
-**Gen AI studio → API keys → Subscriptions** montre les modèles et les limites configurées. L'UI testée n'affiche pas un solde garanti de tokens restants dans la minute courante. Le total historique n'est donc pas à soustraire du quota de 256 tokens pour calculer ce solde.
+1. Vérifier `sopra-demo-user` dans le menu en haut à droite.
+2. Dans le menu de gauche, **Observe & monitor → Dashboard**.
+3. Cliquer l'onglet **Usage (logs)**.
+4. En haut, ouvrir **Time period** et choisir **Last 6 hours** si les appels à montrer ont été effectués dans les six dernières heures. Cliquer **Refresh**.
+5. Commencer avec **Subscription = All** et **Model = All**, pour éviter un filtre trop étroit.
+6. Laisser **View by = By model**. Ouvrir ensuite Subscription pour sélectionner **sopra-demo-standard**, ou Model pour isoler un modèle, si ces valeurs sont présentes dans la période.
 
-## Administrateur
+**Quoi montrer et comment l'expliquer**
 
-**Observe & monitor → Dashboard → All usage (logs)**. Choisir **Last 6 hours** pour la répétition et filtrer par **User**, **Subscription**, **Model**. La capture montre 413 tokens, 13 requêtes, 1 limitation et 1 utilisateur actif, après les tests de rotation. Les erreurs de préparation expliquent un taux de succès inférieur à 100 %.
+- **Total tokens** : la consommation en tokens pendant la période affichée. Dire : « Les tokens sont l'unité de texte traitée par le modèle ; ce compteur n'est pas un prix. »
+- **Total requests** : le nombre de requêtes observées. Dire : « Une clé créée dans l'interface n'est pas une requête d'inférence. »
+- **Total rate limited** : les requêtes qui ont rencontré la limite. Dire : « Ce compteur montre les refus liés au quota. »
+- **Success rate** : la part de requêtes réussies. Dire : « Les erreurs et les refus de la répétition peuvent réduire ce pourcentage. »
+- Plus bas, **Token consumption** : faire défiler pour montrer l'évolution sur la période, si des données sont disponibles.
 
-L'onglet **Usage (logs)** reste personnel même pour un admin ; **All usage (logs)** fournit la vue globale. Un autre onglet **Usage** existe pour les métriques. Les preuves de ce kit portent sur les vues de logs et les appels réellement exécutés.
+**Résultat de la répétition :** 367 tokens, 11 requêtes, 1 limitation et 72,7 % de succès dans cette capture.
 
-![Vue administrateur](screenshots/15-consommation-admin.jpg)
+![Vue du consommateur](screenshots/08-consommation-utilisateur.jpg)
 
-## Quota en action
+**Phrase complète à dire :** « Je suis connecté comme consommateur. Cette vue me permet de suivre mon usage sur la période choisie et de voir si j'ai rencontré une limite. Je ne consulte pas l'activité de toute l'organisation. »
 
-Lancer le test borné du README : au maximum 20 appels, arrêt à la première réponse différente de 200, puis attente de 65 secondes après un 429 et nouvel appel. Avec `256 tokens / 1m`, nous avons obtenu cinq appels 200 supplémentaires, puis **429**, puis **200** après renouvellement de fenêtre. Un appel avait déjà consommé des tokens auparavant. Ne pas présenter le nombre de requêtes comme une limite fixe : la limite porte sur les tokens.
+## 2. Retrouver la limite autorisée
 
-Le comptage peut autoriser la requête qui fait dépasser le budget avant de bloquer la suivante. Aucun en-tête `Retry-After` ou `RateLimit-*` n'a été reçu pendant ce test. La preuve conservée est [rate-limit.json](results/rate-limit.json).
+**Même compte, même console.**
 
-## Chaîne de traitement et commandes de lecture
+1. **Gen AI studio → API keys**.
+2. Ouvrir l'onglet **Subscriptions**.
+3. Ouvrir **sopra-demo-standard**.
+4. Montrer les modèles et **256 tokens / 1 minute** pour chacun.
 
-La gateway reçoit la requête ; Kuadrant/Authorino traite l'accès ; Limitador applique les compteurs. Les logs structurés d'usage sont collectés par OpenTelemetry, conservés dans Loki et affichés avec le filtrage de l'identité. Les logs d'usage ne sont pas les logs de démarrage du serveur vLLM.
+**Dire :** « Voici la règle de mon abonnement. La consommation historique et la limite sont deux informations différentes. L'interface testée ne fournit pas ici un solde garanti de tokens restants dans la minute courante. »
 
-```bash
-oc get maassubscription sopra-demo-standard -n models-as-a-service -o yaml
-oc get tokenratelimitpolicy -n sopra-maas-models
-oc get tokenratelimitpolicy maas-trlp-sopra-qwen-05b -n sopra-maas-models -o yaml
-oc get kuadrant,limitador,authorino -n kuadrant-system
-oc get maastenantconfig default-tenant -n models-as-a-service -o yaml
-oc get configs.maas.opendatahub.io default -o yaml
-oc get opentelemetrycollector,persesdashboard,lokistack -n redhat-ods-monitoring
-oc get pods -n redhat-ods-monitoring
-```
+Ne pas calculer « 256 moins le total de la journée » : ces nombres portent sur des périodes différentes.
 
-Pour un diagnostic ciblé, prendre le nom exact du pod dans la dernière commande puis `oc logs -n redhat-ods-monitoring <pod-du-collecteur> --tail=80`. Ces logs montrent l'état de collecte/export, pas nécessairement chaque événement d'inférence. Pour la consommation attribuée, utiliser le dashboard Loki. Ne pas afficher un Secret ou un en-tête d'authentification pendant une projection.
+## 3. L'admin voit l'ensemble des utilisateurs
 
-Si un compteur reste vide : vérifier la plage horaire et l'identité, le succès de l'appel, les conditions Ready, l'activation de `usageLogging`, les collecteurs et le stockage Loki. Une réponse 429 est une preuve d'application de limite ; un graphe vide ne prouve pas son absence.
+**Compte : admin. Console : OpenShift AI, fenêtre normale.**
 
-Les options de télémétrie et d'attribution sont documentées dans le [guide officiel, section observability](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/govern_llm_access_with_models-as-a-service/deploy-and-manage-models-as-a-service). Le laboratoire utilise un stockage local MinIO et une seule réplique de métriques ; il ne valide ni haute disponibilité ni conservation comptable à long terme.
+1. Vérifier l'identité admin en haut à droite.
+2. **Observe & monitor → Dashboard**.
+3. Ouvrir **All usage (logs)**.
+4. Choisir la période appropriée et cliquer **Refresh**.
+5. Montrer **User**, **Subscription**, **Model** et **View by**.
+6. Dans **User**, sélectionner **sopra-demo-user** si la liste le propose pour cette période. Revenir à **All** pour retrouver le total global.
+7. Montrer également **Active users**, présent sur cette vue admin.
+
+**Dire :** « L'admin peut analyser l'activité globale et filtrer un utilisateur ou un abonnement. Il utilise All usage (logs). L'onglet Usage (logs), même visible dans sa session, reste la vue personnelle de l'admin. »
+
+**Résultat enregistré plus tard dans la répétition :** 413 tokens, 13 requêtes, 1 limitation, 1 utilisateur actif. Ce n'est pas un instantané simultané à la capture du consommateur.
+
+![Vue globale admin](screenshots/15-consommation-admin.jpg)
+
+L'onglet **Usage** sans « logs » existe aussi pour les métriques. Les preuves présentées ici proviennent de **Usage (logs)** et **All usage (logs)**. Ne pas changer d'onglet sans annoncer ce changement de source.
+
+## 4. Montrer le 429 sans lancer de commande
+
+Ouvrir la [fiche des preuves](preuves-a-montrer.md#3-la-limite-a-bloqué-puis-laissé-repasser), puis son lien vers le JSON du test. Dans la page, rechercher `429` et montrer le dernier `200`.
+
+**Dire :** « Cette séquence a été obtenue pendant la répétition : des appels réussissent, le budget de tokens est atteint, un appel reçoit 429, puis une nouvelle fenêtre permet de répondre à nouveau. Je montre ici la preuve enregistrée. »
+
+La limite testée est de **256 tokens par minute**. Un dépassement peut précéder le rejet de la requête suivante ; ce n'est pas une garantie de plafond de facturation au token près. Aucun en-tête Retry-After ou RateLimit-* n'a été reçu pendant ce test.
+
+## 5. Montrer la règle appliquée dans OpenShift
+
+**Compte : admin. Console : OpenShift.** Utiliser [la fiche de navigation YAML](ressources-console-openshift.md) pour les liens directs.
+
+1. **Home → Search** ; projet **sopra-maas-models**.
+2. Sélectionner le type **TokenRateLimitPolicy**.
+3. Cliquer **maas-trlp-sopra-qwen-05b → YAML**.
+4. Montrer `spec.targetRef`, puis `status.conditions` : **Accepted = True** et **Enforced = True** lors de la vérification.
+5. Revenir à Search, choisir **kuadrant-system**, type **Limitador**, objet **limitador → YAML**. Montrer **Ready = True**.
+
+**Dire :** « La configuration d'abonnement est traduite en une règle Kuadrant. Limitador assure les compteurs qui permettent l'application des limites. Pour changer la limite, nous modifions l'abonnement source ; nous n'éditons pas manuellement la règle générée. »
+
+## 6. Montrer où les journaux d'usage sont collectés
+
+**Toujours admin dans OpenShift.**
+
+1. **Home → Search**, projet **models-as-a-service**, type **MaasTenantConfig**, objet **default-tenant → YAML**.
+2. Montrer `spec.telemetry.enabled` et `spec.telemetry.metrics.captureUser`.
+3. Revenir à Search, projet **redhat-ods-monitoring**, type **LokiStack**, objet **usage → YAML**. Lire les conditions, notamment Ready et les éventuels avertissements.
+4. Ouvrir **Workloads → Pods**, projet **redhat-ods-monitoring**.
+5. Filtrer la liste par **usage-logs-collector**. Choisir un pod **Running**, puis l'onglet **Logs**. Si un choix de conteneur apparaît, choisir celui du collecteur.
+6. Montrer les lignes d'état de collecte/export disponibles. Le nom complet du pod change avec les redémarrages : utiliser le préfixe de recherche plutôt qu'un ancien suffixe.
+
+**Dire :** « Les événements d'usage sont collectés puis stockés dans Loki. Les logs du collecteur aident à diagnostiquer la collecte. Pour voir les tokens et leur attribution à un utilisateur, je reviens au dashboard d'usage. »
+
+Ne pas présenter les logs d'un pod comme la liste exhaustive des consommations et ne pas ouvrir de Secret. Le kit désactive les logs de requêtes du nouveau runtime ; les compteurs d'usage MaaS restent disponibles.
+
+## 7. Si l'écran affiche zéro ou “No data”
+
+1. **Lire le compte en haut à droite.** L'admin dans sa vue personnelle peut avoir zéro, même si le data scientist a consommé.
+2. **Lire l'onglet.** Choisir Usage (logs) pour le consommateur, All usage (logs) pour l'ensemble des utilisateurs.
+3. **Remettre les filtres sur All**, puis élargir la période et cliquer Refresh.
+4. **Vérifier la date des preuves.** Les tests datent du **30 novembre 2026**, vers **14:18–14:47 UTC**, soit **15:18–15:47 à Paris** ce jour-là. Last 6 hours ne les couvre plus lors d'une séance ultérieure.
+5. Le menu de période propose **Custom Time Range** si l'on veut rechercher cette plage. Une plage correcte ne restaure pas des données déjà sorties de la rétention.
+6. **Rappeler le choix de cette séance :** aucune nouvelle requête n'est envoyée. Créer ou révoquer une clé ne fait pas augmenter les tokens.
+7. Si les données ne sont plus conservées, afficher la capture et le JSON datés. Les présenter comme preuves historiques, pas comme compteurs en direct.
+
+**Phrase de secours :** « Il n'y a pas d'appel dans la période affichée, ou les données ne sont plus conservées. Nous avons la capture de la répétition et son résultat d'API. Un compteur vide ne suffit pas à conclure que le modèle ou la limite ne fonctionne pas. »
+
+## 8. Le témoin sans droits MaaS
+
+Après les étapes du data scientist, suivre [la procédure de changement de compte](connexion-et-acces.md#4-passer-au-compte-témoin-sans-accès). Avec **sopra-no-access**, ouvrir **Observe & monitor → Dashboard → Usage (logs)**.
+
+**Dire :** « Ce témoin n'a pas consommé de modèle. Il ne voit pas la consommation du data scientist dans sa vue personnelle. Cela vérifie le filtrage entre utilisateurs de ce tenant, pas l'isolation réseau de deux tenants indépendants. »
+
+![Vue du témoin pendant la répétition](screenshots/13-consommation-temoin.jpg)
+
+Les options produit sont décrites dans le [guide officiel MaaS — observabilité](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/govern_llm_access_with_models-as-a-service/deploy-and-manage-models-as-a-service). Les valeurs et captures de cette fiche sont celles de notre laboratoire ; elles ne constituent pas une validation de haute disponibilité ou de conservation comptable.
