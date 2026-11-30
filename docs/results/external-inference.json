@@ -1,0 +1,44 @@
+[
+  {
+    "at": "2026-11-30T14:21:10.394060+00:00",
+    "http_status": 200,
+    "model": "sopra-llama-external",
+    "headers": {},
+    "response": {
+      "id": "chatcmpl-744fb73f-98c5-49bf-9da4-1717eb87cbea",
+      "object": "chat.completion",
+      "created": 1796048470,
+      "model": "llama-32-3b-instruct",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "Hello.",
+            "refusal": null,
+            "annotations": null,
+            "audio": null,
+            "function_call": null,
+            "tool_calls": [],
+            "reasoning_content": null
+          },
+          "logprobs": null,
+          "finish_reason": "stop",
+          "stop_reason": null,
+          "token_ids": null
+        }
+      ],
+      "service_tier": null,
+      "system_fingerprint": null,
+      "usage": {
+        "prompt_tokens": 42,
+        "total_tokens": 45,
+        "completion_tokens": 3,
+        "prompt_tokens_details": null
+      },
+      "prompt_logprobs": null,
+      "prompt_token_ids": null,
+      "kv_transfer_params": null
+    }
+  }
+]

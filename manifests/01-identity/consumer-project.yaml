@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sopra-maas-consumer
+  labels:
+    app.kubernetes.io/part-of: sopra-steria-maas-demo
+    opendatahub.io/dashboard: 'true'
+  annotations:
+    openshift.io/display-name: Sopra — Application consommatrice
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: sopra-demo-project-view
+  namespace: sopra-maas-consumer
+  labels:
+    app.kubernetes.io/part-of: sopra-steria-maas-demo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+- kind: Group
+  apiGroup: rbac.authorization.k8s.io
+  name: sopra-demo-users
+- kind: User
+  apiGroup: rbac.authorization.k8s.io
+  name: sopra-no-access

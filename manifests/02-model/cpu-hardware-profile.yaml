@@ -1,0 +1,24 @@
+apiVersion: infrastructure.opendatahub.io/v1
+kind: HardwareProfile
+metadata:
+  name: sopra-cpu-demo
+  namespace: redhat-ods-applications
+  annotations:
+    opendatahub.io/display-name: Sopra — CPU démo
+    opendatahub.io/description: 2–4 CPU et 6–12 GiB, aucun GPU.
+    opendatahub.io/disabled: 'false'
+    opendatahub.io/dashboard-feature-visibility: '[]'
+spec:
+  identifiers:
+  - identifier: cpu
+    displayName: CPU
+    resourceType: CPU
+    minCount: 1
+    defaultCount: 2
+    maxCount: 4
+  - identifier: memory
+    displayName: Memory
+    resourceType: Memory
+    minCount: 6Gi
+    defaultCount: 6Gi
+    maxCount: 12Gi

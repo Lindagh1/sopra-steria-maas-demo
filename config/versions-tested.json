@@ -1,0 +1,79 @@
+{
+  "validated_on": "2026-11-30",
+  "openshift": "4.20.46",
+  "operators": [
+    {
+      "namespace": "redhat-ods-operator",
+      "csv": "rhods-operator.3.5.4",
+      "version": "3.5.4"
+    },
+    {
+      "namespace": "openshift-operators",
+      "csv": "authorino-operator.v1.4.4",
+      "version": "1.4.4"
+    },
+    {
+      "namespace": "openshift-operators",
+      "csv": "dns-operator.v1.4.3",
+      "version": "1.4.3"
+    },
+    {
+      "namespace": "openshift-operators",
+      "csv": "limitador-operator.v1.4.3",
+      "version": "1.4.3"
+    },
+    {
+      "namespace": "openshift-operators",
+      "csv": "openshift-pipelines-operator-rh.v1.24.4",
+      "version": "1.24.4"
+    },
+    {
+      "namespace": "openshift-operators",
+      "csv": "rhcl-operator.v1.4.4",
+      "version": "1.4.4"
+    },
+    {
+      "namespace": "openshift-operators-redhat",
+      "csv": "loki-operator.v6.6.2",
+      "version": "6.6.2"
+    },
+    {
+      "namespace": "openshift-cluster-observability-operator",
+      "csv": "cluster-observability-operator.v1.5.5",
+      "version": "1.5.5"
+    },
+    {
+      "namespace": "openshift-opentelemetry-operator",
+      "csv": "opentelemetry-operator.v0.158.0-202611240509",
+      "version": "0.158.0-202611240509"
+    }
+  ],
+  "images": [
+    {
+      "container": "envoy",
+      "image": "registry.redhat.io/openshift-service-mesh/istio-proxyv2-rhel9@sha256:6558eba168f2cb50aa40394b9ff9e71882c9e4a4c93ca189ba8f71f324c12ab4",
+      "imageID": "registry.redhat.io/openshift-service-mesh/istio-proxyv2-rhel9@sha256:6558eba168f2cb50aa40394b9ff9e71882c9e4a4c93ca189ba8f71f324c12ab4"
+    },
+    {
+      "container": "main",
+      "image": "registry.redhat.io/rhaii/vllm-cpu-rhel9@sha256:2887d47a2e5e5e396d91654ecf3077ef10c0283dab47366a69bd65e247f4f39f",
+      "imageID": "registry.redhat.io/rhaii/vllm-cpu-rhel9@sha256:2887d47a2e5e5e396d91654ecf3077ef10c0283dab47366a69bd65e247f4f39f",
+      "original_tag": "registry.redhat.io/rhaii/vllm-cpu-rhel9:3.5.0"
+    },
+    {
+      "container": "maas-api",
+      "image": "registry.redhat.io/rhoai/odh-maas-api-rhel9@sha256:8922b5607cd21bb725abf7b4426925bd2aec59bd187368ffa07793865e841b11",
+      "imageID": "registry.redhat.io/rhoai/odh-maas-api-rhel9@sha256:8922b5607cd21bb725abf7b4426925bd2aec59bd187368ffa07793865e841b11"
+    },
+    {
+      "container": "cleanup",
+      "image": "registry.redhat.io/ubi9/ubi-minimal@sha256:f26ef64172ea61f5ac5ba4be8c5c738bf8760b22b3e5148ce7b40f7308ab32db",
+      "imageID": "registry.redhat.io/ubi9/ubi-minimal@sha256:d330db6880a50fb113069939d5f13599aeab9913c9a4b00c9697a68a2e19c507"
+    },
+    {
+      "container": "cleanup",
+      "image": "registry.redhat.io/ubi9/ubi-minimal@sha256:f26ef64172ea61f5ac5ba4be8c5c738bf8760b22b3e5148ce7b40f7308ab32db",
+      "imageID": "registry.redhat.io/ubi9/ubi-minimal@sha256:d330db6880a50fb113069939d5f13599aeab9913c9a4b00c9697a68a2e19c507"
+    }
+  ]
+}

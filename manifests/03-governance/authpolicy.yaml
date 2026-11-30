@@ -1,0 +1,19 @@
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSAuthPolicy
+spec:
+  modelRefs:
+  - name: sopra-llama-external
+    namespace: sopra-maas-models
+  - name: sopra-qwen-05b
+    namespace: sopra-maas-models
+  subjects:
+    groups:
+    - name: sopra-demo-users
+metadata:
+  annotations:
+    openshift.io/description: Auth policy created for subscription "sopra-demo-standard"
+  name: sopra-demo-standard-policy
+  namespace: models-as-a-service
+  labels:
+    app.kubernetes.io/managed-by: sopra-maas-demo
+    app.kubernetes.io/part-of: sopra-steria-maas-demo

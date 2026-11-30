@@ -1,0 +1,136 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sopra-maas-minio-data
+  namespace: redhat-ods-monitoring
+  labels:
+    app.kubernetes.io/managed-by: sopra-maas-demo
+    app.kubernetes.io/part-of: sopra-steria-maas-demo
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sopra-maas-minio
+  namespace: redhat-ods-monitoring
+  labels:
+    app.kubernetes.io/managed-by: sopra-maas-demo
+    app.kubernetes.io/part-of: sopra-steria-maas-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sopra-maas-minio
+  template:
+    metadata:
+      labels:
+        app: sopra-maas-minio
+    spec:
+      containers:
+      - name: minio
+        image: quay.io/rh-aiservices-bu/minio@sha256:a614d3fd833e346ab37cd0ff0c540f88d5d7ed0d6f0034b20418bb91e1769a51
+        command:
+        - minio
+        - server
+        - /data
+        - --console-address
+        - :9001
+        env:
+        - name: MINIO_ROOT_USER
+          valueFrom:
+            secretKeyRef:
+              name: sopra-maas-minio-creds
+              key: MINIO_ROOT_USER
+        - name: MINIO_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: sopra-maas-minio-creds
+              key: MINIO_ROOT_PASSWORD
+        ports:
+        - containerPort: 9000
+          name: api
+        - containerPort: 9001
+          name: console
+        volumeMounts:
+        - name: data
+          mountPath: /data
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: '1'
+            memory: 1Gi
+        readinessProbe:
+          httpGet:
+            path: /minio/health/ready
+            port: 9000
+          periodSeconds: 5
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: sopra-maas-minio-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sopra-maas-minio
+  namespace: redhat-ods-monitoring
+  labels:
+    app.kubernetes.io/managed-by: sopra-maas-demo
+    app.kubernetes.io/part-of: sopra-steria-maas-demo
+spec:
+  selector:
+    app: sopra-maas-minio
+  ports:
+  - port: 9000
+    targetPort: 9000
+    name: api
+  - port: 9001
+    targetPort: 9001
+    name: console
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sopra-maas-create-bucket
+  namespace: redhat-ods-monitoring
+  labels:
+    app.kubernetes.io/managed-by: sopra-maas-demo
+    app.kubernetes.io/part-of: sopra-steria-maas-demo
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: mc
+        image: quay.io/rh-aiservices-bu/mc@sha256:dce495b4f330bf87354c62743e06c3c7d68eedd23f8f94853a441931469cebdb
+        env:
+        - name: MINIO_ROOT_USER
+          valueFrom:
+            secretKeyRef:
+              name: sopra-maas-minio-creds
+              key: MINIO_ROOT_USER
+        - name: MINIO_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: sopra-maas-minio-creds
+              key: MINIO_ROOT_PASSWORD
+        command:
+        - /bin/sh
+        - -ec
+        - 'mc --config-dir /tmp/mc-config alias set local http://sopra-maas-minio.redhat-ods-monitoring.svc:9000
+          "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD"
+
+          mc --config-dir /tmp/mc-config mb local/loki --ignore-existing'
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+  backoffLimit: 5
+  activeDeadlineSeconds: 180

@@ -1,0 +1,28 @@
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSSubscription
+spec:
+  modelRefs:
+  - name: sopra-llama-external
+    namespace: sopra-maas-models
+    tokenRateLimits:
+    - limit: 256
+      window: 1m
+  - name: sopra-qwen-05b
+    namespace: sopra-maas-models
+    tokenRateLimits:
+    - limit: 256
+      window: 1m
+  owner:
+    groups:
+    - name: sopra-demo-users
+  priority: 5
+metadata:
+  annotations:
+    openshift.io/description: 'Atelier Sopra : deux modèles, 256 tokens par minute
+      et par modèle.'
+    openshift.io/display-name: sopra-demo-standard
+  name: sopra-demo-standard
+  namespace: models-as-a-service
+  labels:
+    app.kubernetes.io/managed-by: sopra-maas-demo
+    app.kubernetes.io/part-of: sopra-steria-maas-demo

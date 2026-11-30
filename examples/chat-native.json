@@ -1,0 +1,6 @@
+{
+  "model": "publishers/sopra-maas-models/models/sopra-qwen-05b",
+  "messages": [{"role": "user", "content": "Say hello in one short sentence."}],
+  "max_tokens": 32,
+  "stream": false
+}

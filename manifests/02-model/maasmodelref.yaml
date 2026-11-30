@@ -1,0 +1,13 @@
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSModelRef
+metadata:
+  name: sopra-qwen-05b
+  namespace: sopra-maas-models
+  labels:
+    app.kubernetes.io/part-of: sopra-steria-maas-demo
+  annotations:
+    openshift.io/display-name: Sopra — Qwen 0.5B natif CPU
+spec:
+  modelRef:
+    kind: LLMInferenceService
+    name: sopra-qwen-05b

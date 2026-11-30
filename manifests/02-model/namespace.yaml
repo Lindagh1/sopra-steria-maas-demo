@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sopra-maas-models
+  labels:
+    app.kubernetes.io/part-of: sopra-steria-maas-demo
+    opendatahub.io/dashboard: 'true'
+    maas.opendatahub.io/gateway-access: 'true'
+  annotations:
+    openshift.io/display-name: Sopra — MaaS natif

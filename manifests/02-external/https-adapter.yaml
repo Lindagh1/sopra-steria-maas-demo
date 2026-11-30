@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sopra-llama-adapter
+  namespace: sopra-maas-models
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sopra-llama-adapter
+  template:
+    metadata:
+      labels:
+        app: sopra-llama-adapter
+    spec:
+      containers:
+        - name: envoy
+          image: registry.redhat.io/openshift-service-mesh/istio-proxyv2-rhel9@sha256:6558eba168f2cb50aa40394b9ff9e71882c9e4a4c93ca189ba8f71f324c12ab4
+          command: [/usr/local/bin/envoy]
+          args: [-c, /etc/sopra-envoy/envoy.yaml, --concurrency, '1', --log-level, warning]
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/sopra-envoy
+              readOnly: true
+      volumes:
+        - name: config
+          secret:
+            secretName: sopra-llama-adapter-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sopra-llama-adapter
+  namespace: sopra-maas-models
+spec:
+  selector:
+    app: sopra-llama-adapter
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080

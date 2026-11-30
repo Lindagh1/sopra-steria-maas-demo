@@ -1,0 +1,267 @@
+[
+  {
+    "at": "2026-11-30T14:18:54.221711+00:00",
+    "http_status": 200,
+    "model": "publishers/sopra-maas-models/models/sopra-qwen-05b",
+    "headers": {},
+    "response": {
+      "id": "chatcmpl-48efa7a7-849f-450a-b7b6-513798b7bf7c",
+      "object": "chat.completion",
+      "created": 1796048333,
+      "model": "sopra-qwen-05b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "Hello! How can I assist you today?",
+            "refusal": null,
+            "annotations": null,
+            "audio": null,
+            "function_call": null,
+            "reasoning": null
+          },
+          "logprobs": null,
+          "finish_reason": "stop",
+          "stop_reason": null,
+          "token_ids": null,
+          "routed_experts": null
+        }
+      ],
+      "service_tier": null,
+      "system_fingerprint": "vllm-0.24.0+rhaiv.9-d93f0799",
+      "usage": {
+        "prompt_tokens": 36,
+        "total_tokens": 46,
+        "completion_tokens": 10,
+        "prompt_tokens_details": null
+      },
+      "prompt_logprobs": null,
+      "prompt_token_ids": null,
+      "prompt_text": null,
+      "kv_transfer_params": null
+    }
+  },
+  {
+    "at": "2026-11-30T14:18:55.379956+00:00",
+    "http_status": 200,
+    "model": "publishers/sopra-maas-models/models/sopra-qwen-05b",
+    "headers": {},
+    "response": {
+      "id": "chatcmpl-cf8c2f1d-ef37-4b6f-ba6c-773d1ed91447",
+      "object": "chat.completion",
+      "created": 1796048334,
+      "model": "sopra-qwen-05b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "Hello! How can I assist you today?",
+            "refusal": null,
+            "annotations": null,
+            "audio": null,
+            "function_call": null,
+            "reasoning": null
+          },
+          "logprobs": null,
+          "finish_reason": "stop",
+          "stop_reason": null,
+          "token_ids": null,
+          "routed_experts": null
+        }
+      ],
+      "service_tier": null,
+      "system_fingerprint": "vllm-0.24.0+rhaiv.9-d93f0799",
+      "usage": {
+        "prompt_tokens": 36,
+        "total_tokens": 46,
+        "completion_tokens": 10,
+        "prompt_tokens_details": null
+      },
+      "prompt_logprobs": null,
+      "prompt_token_ids": null,
+      "prompt_text": null,
+      "kv_transfer_params": null
+    }
+  },
+  {
+    "at": "2026-11-30T14:18:56.574018+00:00",
+    "http_status": 200,
+    "model": "publishers/sopra-maas-models/models/sopra-qwen-05b",
+    "headers": {},
+    "response": {
+      "id": "chatcmpl-215565e2-1661-42ad-b9ec-0047f9568ced",
+      "object": "chat.completion",
+      "created": 1796048335,
+      "model": "sopra-qwen-05b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "Hello! How can I assist you today?",
+            "refusal": null,
+            "annotations": null,
+            "audio": null,
+            "function_call": null,
+            "reasoning": null
+          },
+          "logprobs": null,
+          "finish_reason": "stop",
+          "stop_reason": null,
+          "token_ids": null,
+          "routed_experts": null
+        }
+      ],
+      "service_tier": null,
+      "system_fingerprint": "vllm-0.24.0+rhaiv.9-d93f0799",
+      "usage": {
+        "prompt_tokens": 36,
+        "total_tokens": 46,
+        "completion_tokens": 10,
+        "prompt_tokens_details": null
+      },
+      "prompt_logprobs": null,
+      "prompt_token_ids": null,
+      "prompt_text": null,
+      "kv_transfer_params": null
+    }
+  },
+  {
+    "at": "2026-11-30T14:18:57.728142+00:00",
+    "http_status": 200,
+    "model": "publishers/sopra-maas-models/models/sopra-qwen-05b",
+    "headers": {},
+    "response": {
+      "id": "chatcmpl-b87a1a13-13d1-4c2b-b6a5-f7b1c0086af8",
+      "object": "chat.completion",
+      "created": 1796048336,
+      "model": "sopra-qwen-05b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "Hello! How can I assist you today?",
+            "refusal": null,
+            "annotations": null,
+            "audio": null,
+            "function_call": null,
+            "reasoning": null
+          },
+          "logprobs": null,
+          "finish_reason": "stop",
+          "stop_reason": null,
+          "token_ids": null,
+          "routed_experts": null
+        }
+      ],
+      "service_tier": null,
+      "system_fingerprint": "vllm-0.24.0+rhaiv.9-d93f0799",
+      "usage": {
+        "prompt_tokens": 36,
+        "total_tokens": 46,
+        "completion_tokens": 10,
+        "prompt_tokens_details": null
+      },
+      "prompt_logprobs": null,
+      "prompt_token_ids": null,
+      "prompt_text": null,
+      "kv_transfer_params": null
+    }
+  },
+  {
+    "at": "2026-11-30T14:18:58.883638+00:00",
+    "http_status": 200,
+    "model": "publishers/sopra-maas-models/models/sopra-qwen-05b",
+    "headers": {},
+    "response": {
+      "id": "chatcmpl-ce06a508-c123-44db-8fe5-e6e05133205a",
+      "object": "chat.completion",
+      "created": 1796048338,
+      "model": "sopra-qwen-05b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "Hello! How can I assist you today?",
+            "refusal": null,
+            "annotations": null,
+            "audio": null,
+            "function_call": null,
+            "reasoning": null
+          },
+          "logprobs": null,
+          "finish_reason": "stop",
+          "stop_reason": null,
+          "token_ids": null,
+          "routed_experts": null
+        }
+      ],
+      "service_tier": null,
+      "system_fingerprint": "vllm-0.24.0+rhaiv.9-d93f0799",
+      "usage": {
+        "prompt_tokens": 36,
+        "total_tokens": 46,
+        "completion_tokens": 10,
+        "prompt_tokens_details": null
+      },
+      "prompt_logprobs": null,
+      "prompt_token_ids": null,
+      "prompt_text": null,
+      "kv_transfer_params": null
+    }
+  },
+  {
+    "at": "2026-11-30T14:18:59.257266+00:00",
+    "http_status": 429,
+    "model": "publishers/sopra-maas-models/models/sopra-qwen-05b",
+    "headers": {},
+    "response": "Too Many Requests\n"
+  },
+  {
+    "at": "2026-11-30T14:20:05.417126+00:00",
+    "http_status": 200,
+    "model": "publishers/sopra-maas-models/models/sopra-qwen-05b",
+    "headers": {},
+    "response": {
+      "id": "chatcmpl-f8178c85-b200-4ac5-9a98-26ca038426a0",
+      "object": "chat.completion",
+      "created": 1796048404,
+      "model": "sopra-qwen-05b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "Hello! How can I assist you today?",
+            "refusal": null,
+            "annotations": null,
+            "audio": null,
+            "function_call": null,
+            "reasoning": null
+          },
+          "logprobs": null,
+          "finish_reason": "stop",
+          "stop_reason": null,
+          "token_ids": null,
+          "routed_experts": null
+        }
+      ],
+      "service_tier": null,
+      "system_fingerprint": "vllm-0.24.0+rhaiv.9-d93f0799",
+      "usage": {
+        "prompt_tokens": 36,
+        "total_tokens": 46,
+        "completion_tokens": 10,
+        "prompt_tokens_details": null
+      },
+      "prompt_logprobs": null,
+      "prompt_token_ids": null,
+      "prompt_text": null,
+      "kv_transfer_params": null
+    }
+  }
+]

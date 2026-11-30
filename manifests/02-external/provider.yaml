@@ -1,0 +1,16 @@
+# Endpoint remplacé par le domaine réel par scripts/demo.py external.
+apiVersion: inference.opendatahub.io/v1alpha1
+kind: ExternalProvider
+metadata:
+  namespace: sopra-maas-models
+  labels:
+    app.kubernetes.io/part-of: sopra-steria-maas-demo
+    app.kubernetes.io/managed-by: sopra-maas-demo
+  name: sopra-llama-provider
+spec:
+  provider: openai
+  endpoint: sopra-llama-backend.apps.example.com
+  auth:
+    type: apikey
+    secretRef:
+      name: sopra-llama-provider-key

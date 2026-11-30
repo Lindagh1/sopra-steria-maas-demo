@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  namespace: sopra-maas-infra
+  labels:
+    app: postgres
+    app.kubernetes.io/part-of: sopra-steria-maas-demo
+    app.kubernetes.io/managed-by: sopra-maas-demo
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi

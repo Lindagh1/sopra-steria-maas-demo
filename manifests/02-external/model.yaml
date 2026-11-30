@@ -1,0 +1,19 @@
+apiVersion: inference.opendatahub.io/v1alpha1
+kind: ExternalModel
+metadata:
+  namespace: sopra-maas-models
+  labels:
+    app.kubernetes.io/part-of: sopra-steria-maas-demo
+    app.kubernetes.io/managed-by: sopra-maas-demo
+  name: sopra-llama-external
+  annotations:
+    openshift.io/display-name: Sopra — Llama existant via ExternalModel
+spec:
+  modelName: sopra-llama-external
+  externalProviderRefs:
+  - ref:
+      name: sopra-llama-provider
+    targetModel: llama-32-3b-instruct
+    apiFormat: openai-chat
+    path: /v1/chat/completions
+    weight: 100

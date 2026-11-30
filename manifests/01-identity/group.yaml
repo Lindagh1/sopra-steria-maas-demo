@@ -1,0 +1,8 @@
+apiVersion: user.openshift.io/v1
+kind: Group
+metadata:
+  name: sopra-demo-users
+  labels:
+    app.kubernetes.io/part-of: sopra-steria-maas-demo
+users:
+- sopra-demo-user

@@ -1,0 +1,15 @@
+model_namespace: sopra-maas-models
+consumer_namespace: sopra-maas-consumer
+group: sopra-demo-users
+username: sopra-demo-user
+tenant_namespace: models-as-a-service
+native_name: sopra-qwen-05b
+external_name: sopra-llama-external
+legacy_namespace: my-first-model
+legacy_name: llama-32-3b-instruct
+gateway_name: maas-default-gateway
+gateway_namespace: openshift-ingress
+token_limit: 256
+token_window: 1m
+
+storage_class: gp3-csi

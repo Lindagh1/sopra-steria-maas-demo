@@ -1,0 +1,10 @@
+apiVersion: operators.coreos.com/v1
+kind: OperatorGroup
+metadata:
+  name: openshift-operators-redhat
+  namespace: openshift-operators-redhat
+  labels:
+    app.kubernetes.io/part-of: sopra-steria-maas-demo
+    app.kubernetes.io/managed-by: sopra-maas-demo
+spec:
+  upgradeStrategy: Default

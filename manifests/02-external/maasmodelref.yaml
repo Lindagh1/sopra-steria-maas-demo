@@ -1,0 +1,12 @@
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSModelRef
+metadata:
+  namespace: sopra-maas-models
+  labels:
+    app.kubernetes.io/part-of: sopra-steria-maas-demo
+    app.kubernetes.io/managed-by: sopra-maas-demo
+  name: sopra-llama-external
+spec:
+  modelRef:
+    kind: ExternalModel
+    name: sopra-llama-external
