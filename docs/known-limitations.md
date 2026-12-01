@@ -38,6 +38,8 @@ La connexion testée utilise OpenShift OAuth avec Keycloak/rhbk. La fédération
 
 ## Ressources du laboratoire et nettoyage
 
+**Réutilisation sur un autre cluster :** le kit n'installe pas OpenShift, RHOAI, le fournisseur d'identité ni le backend KServe externe. Sa relance a été vérifiée sur l'installation de répétition ; une seconde installation complète reste à valider. Les conditions exactes sont dans [Nouvelle sandbox](nouvelle-sandbox.md) et [Prérequis Sopra Steria](prerequis-sopra-steria.md), avec les contraintes de stockage, de groupes existants et de raccordement externe. Les liens du conducteur restent spécifiques à sandbox203.
+
 Un seul nœud, GPU occupé par Llama ; Qwen utilise le CPU. PostgreSQL et MinIO emploient des PVC de laboratoire et ne sont pas hautement disponibles. La connexion DB interne n'utilise pas TLS. La seconde réplique Alertmanager peut rester Pending à cause de l'anti-affinité sur ce nœud unique ; cela n'a pas empêché les preuves d'usage. Les alertes de santé globales préexistantes ne sont pas résolues par cet atelier.
 
 `reset-access` retire les deux objets de gouvernance pour rejouer la scène. `remove-demo` retire uniquement les objets dédiés et conserve plateforme, namespaces, comptes SSO et backend original. Aucune de ces commandes n'est une restauration intégrale du cluster. Les suppressions ont été validées en dry-run, sans détruire la démonstration prête.

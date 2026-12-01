@@ -2,6 +2,8 @@
 
 Cette annexe utilise des commandes et s’adresse à l’équipe qui prépare le cluster. Le présentateur suit [le conducteur sans terminal](conducteur-demo-sandbox203.md).
 
+**Avant une réinstallation :** lire [Nouvelle sandbox](nouvelle-sandbox.md). Pour le cluster client, remplir [la fiche de prérequis Sopra Steria](prerequis-sopra-steria.md). Le kit suppose RHOAI, le serving et le backend externe déjà présents ; il ne les installe pas sur un cluster vierge. Une seconde installation complète n'a pas encore été validée.
+
 Kit de démonstration de 60 minutes, avec un vrai modèle natif CPU et un modèle KServe existant publié comme modèle externe. Testé le **30 novembre 2026 sur RHOAI 3.5.4 / OpenShift 4.20.46**. Les procédures couvrent les objectifs 1 et 3 : architecture et gouvernance, puis parcours complet d'un consommateur non administrateur.
 
 **Commencer par [le conducteur pas à pas](conducteur-demo-sandbox203.md)** : qui se connecte, où cliquer, quoi saisir, quoi dire et quelle preuve montrer. Consulter aussi [les YAML expliqués](yaml-explained.md), [les résultats de répétition](validation-report.md) et [les limites constatées](known-limitations.md).
@@ -20,7 +22,7 @@ Kit de démonstration de 60 minutes, avec un vrai modèle natif CPU et un modèl
 
 Les modèles sont Qwen2.5-0.5B-Instruct avec de vrais poids et le Llama 3.2 3B déjà présent. Aucun simulateur d'inférence n'est utilisé. Le Llama original est conservé avec sa spécification initiale.
 
-Environnement de répétition : [dashboard RHOAI](https://rh-ai.apps.ocp.rdbvd.sandbox203.opentlc.com), [console OpenShift](https://console-openshift-console.apps.ocp.rdbvd.sandbox203.opentlc.com), endpoint MaaS `https://maas.apps.ocp.rdbvd.sandbox203.opentlc.com`. Ces adresses dépendent de la durée de vie de la sandbox ; le kit découvre celles du cluster cible lors d'une nouvelle installation.
+Environnement de répétition : [dashboard RHOAI](https://rh-ai.apps.ocp.rdbvd.sandbox203.opentlc.com), [console OpenShift](https://console-openshift-console.apps.ocp.rdbvd.sandbox203.opentlc.com), endpoint MaaS `https://maas.apps.ocp.rdbvd.sandbox203.opentlc.com`. Le kit découvre le domaine ingress pour construire ses Routes sur le cluster cible. Les liens des consoles, les liens YAML et les accès du conducteur doivent être adaptés séparément ; ils ne sont pas réécrits automatiquement.
 
 ## Préparer l'environnement
 
@@ -37,7 +39,7 @@ oc login --server="$EXPECTED_SERVER"
 
 Utiliser le mécanisme de connexion habituel et garder le kubeconfig hors du dépôt. Ne pas copier de token dans le README ou le terminal partagé. Le script exige que le serveur du kubeconfig corresponde exactement à `EXPECTED_SERVER`. Une configuration sans vérification TLS est refusée sauf exception explicite `ALLOW_INSECURE_SANDBOX=1` ; cette exception concerne l'API de la sandbox, les appels HTTPS des modèles continuent à vérifier leurs certificats.
 
-Adapter `config/demo.yaml` **avant la première application**. Les noms du namespace des modèles, du projet consommateur, du groupe, de l'utilisateur, des deux modèles et du backend KServe sont configurables ; `storage_class` doit exister. Le backend attendu utilise un Service `<legacy_name>-predictor` et sert un identifiant OpenAI égal à `legacy_name`. Vérifier ces deux points sur votre cluster.
+Adapter `config/demo.yaml` **avant la première application**. Les noms du namespace des modèles, du projet consommateur, du groupe, de l'utilisateur, des deux modèles et du backend KServe sont configurables. `storage_class` configure Loki et doit exister ; les PVC PostgreSQL/MinIO et le stockage de métriques utilisent la classe par défaut si elle n'est pas spécifiée ailleurs. Le backend attendu utilise un Service `<legacy_name>-predictor`, HTTP sans authentification amont supplémentaire, `/v1/chat/completions` et un identifiant OpenAI égal à `legacy_name`. Vérifier ces points sur votre cluster.
 
 Ce kit instancie **le tenant MaaS par défaut** : `models-as-a-service`, gateway `openshift-ingress/maas-default-gateway`. Ces trois paramètres sont contrôlés et ne sont pas des paramètres multi-tenant génériques. Un second tenant demande sa propre gateway et une adaptation explicite.
 
@@ -72,6 +74,8 @@ python scripts/identity.py --apply
 ```
 
 Les comptes `sopra-demo-user` et `sopra-no-access` reçoivent des mots de passe aléatoires stockés dans `.state/<UID-cluster>/keycloak-users.credentials.json`. Une relance les conserve. Pour Azure AD ou un autre IdP, utiliser les comptes et groupes existants ; **ne pas exécuter ce provisionnement Keycloak**. Le test Azure AD n'a pas été réalisé ici.
+
+Avec un groupe d'entreprise existant, adapter aussi la phase `native` pour conserver sa gestion IAM : elle contient actuellement la création du Group et refuse son adoption automatique. Changer seulement `group` dans les paramètres ne suffit pas. Le nom du témoin dans les manifestes de droits doit également correspondre au compte client. Voir [Accès et identité](prerequis-sopra-steria.md#2-accès-et-identité--responsables-iam-et-plateforme).
 
 ## Parcours utilisateur et appels réels
 

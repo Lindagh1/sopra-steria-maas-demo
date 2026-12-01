@@ -37,6 +37,8 @@ Le 1 décembre, le kit a été corrigé pour afficher **Sopra — vLLM CPU** dan
 
 Le présentateur n'a pas à exécuter ces opérations pendant la séance.
 
+- **Nouvelle sandbox :** le kit suppose RHOAI/serving déjà prêts et un backend KServe existant. Il n'est pas un installateur complet sur OpenShift vierge. Lire [les conditions pour rejouer sur un autre cluster](docs/nouvelle-sandbox.md).
+- **Environnement Sopra Steria :** utiliser [la fiche de prérequis et les informations à renseigner](docs/prerequis-sopra-steria.md), avant d'adapter le scénario à leur version, leur identité et leur infrastructure.
 - [Installation et maintenance par l'équipe plateforme](docs/installation-technique.md) : prérequis, scripts idempotents, export et nettoyage ciblé.
 - [YAML expliqués en détail](docs/yaml-explained.md) et [manifestes](manifests/README.md).
 - [Paramètres du scénario](config/demo.yaml) et [versions testées](config/versions-tested.json).
