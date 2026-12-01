@@ -64,15 +64,19 @@ Dans **Model details**, choisir **URI** pour la source et **Generative AI model*
 
 Décocher **Create a connection to this location**, puis **Next** pour continuer la visite sans créer de connexion.
 
-Dans **Model deployment**, lire : nom **Sopra — Qwen 0.5B natif CPU**, nom de ressource **sopra-qwen-05b**, méthode **LLM inference service**, profil **Sopra — CPU démo**, **1** réplique. Le runtime utilise 2 CPU / 6 GiB réservés, avec limites à 4 CPU / 12 GiB, sans GPU.
+Dans **Model deployment**, lire : nom **Sopra — Qwen 0.5B natif CPU**, nom de ressource **sopra-qwen-05b**, méthode **LLM inference service**, profil **Sopra — CPU démo**, configuration **Sopra — vLLM CPU**, **1** réplique. Le runtime utilise 2 CPU / 6 GiB réservés, avec limites à 4 CPU / 12 GiB, sans GPU.
 
 Dans **Advanced settings**, montrer **Add as AI asset endpoint** et **Publish as MaaS**, cochés. Terminer par **Cancel → Discard**, pas par une mise à jour.
 
-**À connaître :** le formulaire affiche une configuration d'accélération générique qui ne restitue pas entièrement notre runtime CPU personnalisé. On explique la publication dans cette UI ; on lit la configuration exacte dans le YAML ci-dessous.
+**À connaître :** le champ conserve le titre générique **Accelerator configuration**, même pour notre configuration CPU. Sa valeur doit maintenant être **Sopra — vLLM CPU**. L'ancien affichage « Distributed inference with llm-d » a été corrigé le 1 décembre 2026 en ajoutant la copie locale de configuration attendue par le dashboard. Si une ancienne page d'édition est encore ouverte, l'annuler, actualiser la liste puis rouvrir **Edit**. La source URI peut toujours demander à être renseignée ; cette visite ne valide pas un enregistrement complet du formulaire.
+
+![Configuration vLLM CPU corrigée](screenshots/16-configuration-vllm-cpu.png)
 
 **Quoi dire**
 
 > « Ce modèle est déployé nativement avec LLMInferenceService. Il fait une vraie génération de texte sur CPU. La publication MaaS permet ensuite de le proposer aux utilisateurs avec des droits et des limites. »
+
+> « Hardware profile décrit les CPU et la mémoire. Accelerator configuration décrit ici le runtime vLLM CPU. Nous avons choisi LLM inference service simple ; ce modèle n'utilise pas le mode de serving distribué llm-d. »
 
 ![Publication MaaS du natif](screenshots/05-publication-native.jpg)
 
@@ -83,7 +87,7 @@ Dans **Advanced settings**, montrer **Add as AI asset endpoint** et **Publish as
 1. **Home → Search** ; sélectionner le projet **sopra-maas-models**.
 2. Dans le sélecteur **Resources / Type to filter**, rechercher et cocher **LLMInferenceService**.
 3. Cliquer **sopra-qwen-05b → YAML**.
-4. Montrer `kind: LLMInferenceService`, `spec.model.uri`, `spec.router.gateway.refs` et `status.conditions` avec **Ready = True**.
+4. Montrer `kind: LLMInferenceService`, `spec.model.uri`, `spec.baseRefs[].name: sopra-qwen-05b`, `spec.router.gateway.refs` et `status.conditions` avec **Ready = True**. Pour expliquer le runtime, ouvrir aussi **LLMInferenceServiceConfig → sopra-qwen-05b → YAML**, dans le même projet : voir [la fiche de configuration CPU](ressources-console-openshift.md#14-la-configuration-vllm-cpu-du-modèle).
 5. Revenir à **Home → Search**. Décocher le type précédent, sélectionner **MaaSModelRef** et ouvrir **sopra-qwen-05b → YAML**.
 6. Montrer `spec.modelRef.kind: LLMInferenceService` et `name: sopra-qwen-05b`.
 

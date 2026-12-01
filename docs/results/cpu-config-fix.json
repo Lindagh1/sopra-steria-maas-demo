@@ -1,0 +1,24 @@
+{
+  "checked_at_utc": "2026-12-01T11:38:50.942561+00:00",
+  "scope": "local CPU configuration and native model reference",
+  "model_spec_change": "baseRefs only: sopra-vllm-cpu -> sopra-qwen-05b",
+  "deployment_spec_unchanged": true,
+  "pod_uid_unchanged": true,
+  "container_restarts_unchanged": true,
+  "model_ready": true,
+  "legacy_model_spec_unchanged": true,
+  "idempotence": {
+    "objects_compared": 2,
+    "changed_objects": [],
+    "passed": true
+  },
+  "ui": {
+    "verified": true,
+    "deployment_method": "LLM inference service",
+    "hardware_profile": "Sopra — CPU démo",
+    "accelerator_configuration": "Sopra — vLLM CPU",
+    "deployment_resource_version_status": "Latest",
+    "form_closed_without_saving": true,
+    "screenshot": "docs/screenshots/16-configuration-vllm-cpu.png"
+  }
+}

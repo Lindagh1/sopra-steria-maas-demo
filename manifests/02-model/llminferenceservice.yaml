@@ -87,4 +87,4 @@ spec:
         timeoutSeconds: 2
         failureThreshold: 90
   baseRefs:
-  - name: sopra-vllm-cpu
+  - name: sopra-qwen-05b

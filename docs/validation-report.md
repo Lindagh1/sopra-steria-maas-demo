@@ -20,6 +20,14 @@ Environnement : sandbox203, RHOAI 3.5.4, OpenShift 4.20.46. Les appels utilisent
 
 Le runtime CPU a ensuite été fixé au digest exact de l'image déjà testée : dernier appel **HTTP 200 à 14:47:17 UTC**, puis bilan d'idempotence toujours à **61 objets sans différence**. La relance du provisionnement SSO a retourné **UNCHANGED** pour les deux comptes, sans réinitialiser leurs mots de passe.
 
+## Correction d'affichage — 1 décembre 2026
+
+Le dashboard affichait « Distributed inference with llm-d » pour le modèle CPU qui référençait directement le template global. Le kit crée désormais une `LLMInferenceServiceConfig` locale nommée `sopra-qwen-05b`, et le `LLMInferenceService` la référence dans `baseRefs`. La spécification du modèle n'a changé que sur cette référence ; le Deployment généré a conservé sa spécification, et le pod son UID et son nombre de redémarrages (zéro). Le modèle et le backend original sont restés prêts.
+
+Le formulaire RHOAI a été ouvert et parcouru : méthode **LLM inference service**, profil **Sopra — CPU démo**, champ Accelerator configuration **Sopra — vLLM CPU**. Il a ensuite été fermé par **Cancel → Discard**, sans enregistrer. [Capture du résultat](screenshots/16-configuration-vllm-cpu.png).
+
+La configuration locale et le modèle ont été réappliqués : **2 objets comparés, aucune différence** d'UID, génération, spécification ou annotations. Les 6 tests de garde-fous et les 16 contrôles cluster ont réussi. L'export inclut maintenant 44 objets sans Secret. Ce contrôle ciblé complète le bilan historique des 61 objets ; les sept phases n'ont pas été réappliquées pendant la présentation. Aucune nouvelle inférence n'a été effectuée pour cette correction. [Preuve du contrôle](results/cpu-config-fix.json).
+
 ## Lire les preuves
 
 - [Catalogue API utilisateur](results/user-models.json), [inférence native](results/native-inference.json), [inférence externe](results/external-inference.json).

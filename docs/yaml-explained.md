@@ -24,7 +24,13 @@ Le label du namespace modèle `maas.opendatahub.io/gateway-access: "true"` satis
 
 ## Natif : `manifests/02-model/`
 
-`namespace.yaml` crée le projet et son label de routage. `cpu-hardware-profile.yaml` rend les ressources CPU lisibles dans le dashboard. `cpu-runtime-config.yaml` fournit une configuration globale dans `redhat-ods-applications`, référencée par `baseRefs[].name: sopra-vllm-cpu` ; l'API testée n'accepte pas de `namespace` dans cette référence.
+`namespace.yaml` crée le projet et son label de routage. `cpu-hardware-profile.yaml` rend les ressources CPU lisibles dans le dashboard. `cpu-runtime-config.yaml` fournit le modèle de configuration global `redhat-ods-applications/sopra-vllm-cpu`.
+
+La phase `native` copie cette configuration dans le namespace du modèle, sous le même nom que le `LLMInferenceService` : **`sopra-maas-models/sopra-qwen-05b`**. Elle conserve le display-name **Sopra — vLLM CPU** et ajoute `opendatahub.io/template-name: sopra-vllm-cpu`. Le modèle utilise **`spec.baseRefs[].name: sopra-qwen-05b`**. L'API testée n'accepte pas de `namespace` dans cette référence.
+
+Cette copie locale suit la convention du dashboard : il recherche une configuration du même nom que le déploiement, dans son namespace. Référencer directement la configuration globale faisait fonctionner l'inférence, mais l'UI affichait par défaut « Distributed inference with llm-d ». Ce libellé ne décrivait pas notre runtime. Le script génère la copie depuis le fichier global pour éviter deux versions divergentes du même template. Modifier `native_name` ou `model_namespace` dans `config/demo.yaml` adapte également cette copie.
+
+Source de la convention : [recherche de la configuration dans le dashboard amont](https://github.com/opendatahub-io/odh-dashboard/blob/e0d3e98c05ca8abd303866160d7a6d3d26236dd3/packages/llmd-serving/src/deployments/useWatchDeployments.ts). Le code amont n'est pas à lui seul une garantie du comportement d'une version installée ; voir le [contrôle sur notre cluster](results/cpu-config-fix.json).
 
 Dans `llminferenceservice.yaml` :
 

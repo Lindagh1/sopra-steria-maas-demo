@@ -21,7 +21,7 @@ Cette fiche sert pendant la démonstration. **Compte admin, console OpenShift, l
 
 [Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.rdbvd.sandbox203.opentlc.com/k8s/ns/sopra-maas-models/serving.kserve.io~v1alpha2~LLMInferenceService/sopra-qwen-05b/yaml)
 
-**Montrer :** `spec.model.uri`, `spec.router.gateway.refs`, puis `Ready = True`.
+**Montrer :** `spec.model.uri`, `spec.baseRefs[].name: sopra-qwen-05b`, `spec.router.gateway.refs`, puis `Ready = True`.
 
 **Dire :** « Cet objet décrit le serveur qui fait tourner le nouveau modèle. »
 
@@ -144,6 +144,18 @@ Cette fiche sert pendant la démonstration. **Compte admin, console OpenShift, l
 **Montrer :** La condition Ready. Lire aussi les éventuels avertissements, sans promettre une plateforme sans alerte.
 
 **Dire :** « Loki conserve les événements sur lesquels reposent les vues Usage (logs). »
+
+## 14. La configuration vLLM CPU du modèle
+
+**Projet :** `sopra-maas-models` · **Type :** `LLMInferenceServiceConfig` · **Nom :** `sopra-qwen-05b`.
+
+[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.rdbvd.sandbox203.opentlc.com/k8s/ns/sopra-maas-models/serving.kserve.io~v1alpha2~LLMInferenceServiceConfig/sopra-qwen-05b/yaml)
+
+**Montrer :** l'annotation `openshift.io/display-name: Sopra — vLLM CPU`, `opendatahub.io/template-name: sopra-vllm-cpu`, puis l'image CPU et la commande `vllm.entrypoints.openai.api_server` dans `spec.template.containers`.
+
+**Dire :** « Le profil matériel indique les CPU et la mémoire. Cette configuration indique le logiciel qui sert le modèle. Ici, c'est vLLM sur CPU. Le nom de cette copie locale correspond à la référence baseRefs du modèle. »
+
+Le template global reste disponible sous `redhat-ods-applications/sopra-vllm-cpu`. La phase d'installation prépare automatiquement la copie locale à partir de ce template.
 
 ## Si une ressource n’apparaît pas
 

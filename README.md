@@ -31,6 +31,8 @@ La séance montre en direct les écrans, les objets YAML existants, le catalogue
 
 La répétition a validé deux inférences réelles en 200, une séquence 200 → 429 → 200, le rejet d'une clé révoquée puis l'acceptation de sa remplaçante. Elle a aussi vérifié la réapplication de 61 objets sans différence et 6 tests de garde-fous. [Rapport détaillé](docs/validation-report.md).
 
+Le 1 décembre, le kit a été corrigé pour afficher **Sopra — vLLM CPU** dans la console, grâce à une configuration locale du modèle. La correction a été vérifiée dans l'UI et réappliquée sans différence, sans redémarrage du pod. Le conducteur contient la nouvelle capture.
+
 ## Pour les équipes qui veulent réinstaller ou adapter
 
 Le présentateur n'a pas à exécuter ces opérations pendant la séance.

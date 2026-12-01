@@ -97,10 +97,23 @@ def monitoring(c):
     c.patch('maastenantconfig','default-tenant',{'spec':{'telemetry':{'enabled':True,'metrics':{'captureUser':True}}}},'models-as-a-service')
 
 
+def native_runtime_config():
+    # The dashboard resolves the deployment's runtime from a same-name,
+    # same-namespace config, as it does for deployments created through the UI.
+    obj = yaml.safe_load((ROOT/'manifests/02-model/cpu-runtime-config.yaml').read_text())
+    meta = obj['metadata']
+    meta['annotations']['opendatahub.io/template-name'] = meta['name']
+    meta['name'] = 'sopra-qwen-05b'
+    meta['namespace'] = 'sopra-maas-models'
+    return obj
+
+
 def native(c):
     c.snapshot()
     for path in ('manifests/01-identity/group.yaml','manifests/01-identity/consumer-project.yaml','manifests/01-identity/genai-reader.yaml','manifests/02-model/namespace.yaml','manifests/02-model/cpu-runtime-config.yaml','manifests/02-model/cpu-hardware-profile.yaml','manifests/02-model/llminferenceservice.yaml','manifests/02-model/maasmodelref.yaml'):
         c.file(path)
+        if path == 'manifests/02-model/cpu-runtime-config.yaml':
+            c.apply_object(native_runtime_config())
     c.wait('Modèle natif CPU',lambda:c.ready('llminferenceservice',c.config['native_name'],c.config['model_namespace']),1200)
 
 
