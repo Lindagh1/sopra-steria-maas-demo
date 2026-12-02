@@ -30,6 +30,10 @@ La configuration locale et le modèle ont été réappliqués : **2 objets compa
 
 ## Lire les preuves
 
+**Actualisation du 2 décembre 2026 :** 12 nouveaux appels de Chat Completions ont été envoyés à travers MaaS avec `sopra-demo-user`, entre 09:22 et 09:24 UTC. Dix ont réussi et deux ont reçu 429. Les réponses et le détail du dashboard totalisent **1 030 tokens** : 500 pour Qwen, 530 pour Llama. Les appels ont de nouveau réussi après la fenêtre de quota. La vue personnelle affiche **1K**, **12**, **2**, **83,3 %**, avec une courbe pour les deux modèles. [Preuve de cette préparation](results/observability-20261202.json) et [captures/commentaire](observability.md#9-préparer-des-chiffres-récents-avant-la-séance). La clé temporaire de préparation a été révoquée ensuite ; son accès au catalogue a été refusé en HTTP 403. Les compteurs de cette série sont distincts de ceux du 30 novembre ci-dessus.
+
+La vue admin **All usage (logs)** a confirmé les mêmes totaux de la série du 2 décembre et **1 utilisateur actif**, avec une période couvrant les appels. La vue personnelle de l'admin n'est pas la vue globale.
+
 - [Catalogue API utilisateur](results/user-models.json), [inférence native](results/native-inference.json), [inférence externe](results/external-inference.json).
 - [Séquence de limitation](results/rate-limit.json), [clé révoquée](results/revoked-key.json), [nouvelle clé](results/replacement-key.json).
 - [Contrôles cluster](results/cluster-checks.json), [idempotence](results/idempotence.json), [dernier appel après épinglage](results/final-native.json).

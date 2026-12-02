@@ -2,6 +2,8 @@
 
 Cette fiche ne nécessite **aucun terminal**. Garder la fenêtre privée du data scientist et la fenêtre normale de l'admin distinctes. La présentation montre les écrans et les résultats de la répétition ; elle n'envoie pas de nouvelle requête d'inférence.
 
+**Pour avoir des chiffres récents :** l'équipe qui prépare la séance doit effectuer de vrais appels avant la présentation. Le 2 décembre, une nouvelle série a été exécutée avec `sopra-demo-user` sur Qwen et Llama ; voir [la préparation des compteurs](#9-préparer-des-chiffres-récents-avant-la-séance). Une fenêtre « Last 6 hours » ne contient plus les appels du 30 novembre.
+
 ## 1. Le data scientist voit sa propre consommation
 
 **Compte : sopra-demo-user. Console : OpenShift AI.**
@@ -102,7 +104,7 @@ Ne pas présenter les logs d'un pod comme la liste exhaustive des consommations 
 1. **Lire le compte en haut à droite.** L'admin dans sa vue personnelle peut avoir zéro, même si le data scientist a consommé.
 2. **Lire l'onglet.** Choisir Usage (logs) pour le consommateur, All usage (logs) pour l'ensemble des utilisateurs.
 3. **Remettre les filtres sur All**, puis élargir la période et cliquer Refresh.
-4. **Vérifier la date des preuves.** Les tests datent du **30 novembre 2026**, vers **14:18–14:47 UTC**, soit **15:18–15:47 à Paris** ce jour-là. Last 6 hours ne les couvre plus lors d'une séance ultérieure.
+4. **Vérifier la date des preuves.** La série récente date du **2 décembre 2026, 09:22–09:24 UTC**, soit **10:22–10:24 à Paris**. La répétition initiale date du **30 novembre 2026**, vers **14:18–14:47 UTC**, soit **15:18–15:47 à Paris**. Last 6 hours ne les couvre plus lors d'une séance ultérieure.
 5. Le menu de période propose **Custom Time Range** si l'on veut rechercher cette plage. Une plage correcte ne restaure pas des données déjà sorties de la rétention.
 6. **Rappeler le choix de cette séance :** aucune nouvelle requête n'est envoyée. Créer ou révoquer une clé ne fait pas augmenter les tokens.
 7. Si les données ne sont plus conservées, afficher la capture et le JSON datés. Les présenter comme preuves historiques, pas comme compteurs en direct.
@@ -118,3 +120,26 @@ Après les étapes du data scientist, suivre [la procédure de changement de com
 ![Vue du témoin pendant la répétition](screenshots/13-consommation-temoin.jpg)
 
 Les options produit sont décrites dans le [guide officiel MaaS — observabilité](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/govern_llm_access_with_models-as-a-service/deploy-and-manage-models-as-a-service). Les valeurs et captures de cette fiche sont celles de notre laboratoire ; elles ne constituent pas une validation de haute disponibilité ou de conservation comptable.
+
+## 9. Préparer des chiffres récents avant la séance
+
+**Résultat du 2 décembre 2026, 10:22–10:24 à Paris :** 12 requêtes, dont 10 réussies et 2 refusées par quota ; **1 030 tokens** dans les réponses et le détail par modèle (**500 Qwen, 530 Llama**). La tuile arrondit à **1K** et indique **83,3 %** de succès. Le retour à 200 après la nouvelle fenêtre a été vérifié. [Requêtes enregistrées](results/observability-20261202.json).
+
+![Compteurs utilisateur du 2 décembre](screenshots/17-consommation-utilisateur-20261202.png)
+
+![Courbe réelle de Qwen et Llama](screenshots/18-courbe-tokens-20261202.png)
+
+La vue admin **All usage (logs)** a également été vérifiée : **1K**, **12**, **2**, **83,3 %**, **1 utilisateur actif**. Les deux vues attribuent cette série à `sopra-demo-user`.
+
+![Compteurs globaux administrateur du 2 décembre](screenshots/19-consommation-admin-20261202.png)
+
+**Équipe de préparation, avant le partage d'écran.** Cette étape produit de la consommation réelle. Elle n'est pas nécessaire si une répétition récente fournit déjà les chiffres à montrer.
+
+1. Se connecter comme **sopra-demo-user**. Vérifier son abonnement et utiliser une clé encore valide. Si la clé de répétition a expiré, en créer une avec le même abonnement et une courte expiration, puis la conserver dans un fichier privé hors Git.
+2. Depuis le poste de préparation, utiliser les commandes `client.py chat` de [l'annexe technique](installation-technique.md#parcours-utilisateur-et-appels-réels) pour appeler les **deux modèles** avec cette clé. Les appels doivent passer par l'URL MaaS : un accès direct au pod ne démontre pas la comptabilisation MaaS.
+3. Envoyer un petit nombre de requêtes et vérifier leurs réponses. Pour montrer le quota, utiliser le test borné `client.py rate-limit`, qui attend la fenêtre suivante après le premier 429. Espacer ensuite quelques appels sur plusieurs minutes pour rendre l'évolution visible. Ne pas modifier le quota pour remplir artificiellement un compteur.
+4. Dans la session du consommateur : **Observe & monitor → Dashboard → Usage (logs)**. Choisir **Last 30 minutes** pour voir la courbe récente, ou **Last 6 hours** pour la séance. Garder les filtres sur **All**, puis **Refresh**. La collecte peut arriver après la réponse d'inférence.
+5. Dans la session admin : ouvrir **All usage (logs)**, avec la même période et les mêmes modèles. **Usage (logs)** dans cette session reste la consommation propre de l'admin et peut légitimement rester à zéro.
+6. Vérifier les chiffres dans les deux vues, conserver une preuve datée et cesser les appels. Si une clé a été créée uniquement pour cette préparation, la révoquer après les tests ou la laisser expirer selon la procédure retenue. La révocation n'efface pas la consommation déjà enregistrée.
+
+Un résultat 429 volontaire réduit le taux de succès : c'est attendu pour cette séquence. Les métriques ne restent pas visibles indéfiniment dans une fenêtre glissante ; avant une nouvelle séance, choisir une période contenant les appels ou préparer une nouvelle série. Aucun trafic permanent n'est installé par le kit.

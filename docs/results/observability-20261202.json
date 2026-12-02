@@ -1,0 +1,502 @@
+{
+  "purpose": "Requêtes réelles pour rendre visible la consommation dans les dashboards MaaS",
+  "user": "sopra-demo-user",
+  "subscription": "sopra-demo-standard",
+  "quota": "256 tokens / 1 minute / model",
+  "started_at": "2026-12-02T09:22:25.952537+00:00",
+  "calls": [
+    {
+      "at": "2026-12-02T09:22:29.808028+00:00",
+      "http_status": 200,
+      "model": "publishers/sopra-maas-models/models/sopra-qwen-05b",
+      "headers": {},
+      "response": {
+        "id": "chatcmpl-03d3a72c-32eb-4dc7-b19a-05bac3fe1c30",
+        "object": "chat.completion",
+        "created": 1796203346,
+        "model": "sopra-qwen-05b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "An API (Application Programming Interface) is a set of rules and protocols that allow different software applications to communicate with each other. In this technical workshop demonstration, we will use an API to demonstrate how different tools can interact with each other, such",
+              "refusal": null,
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "reasoning": null
+            },
+            "logprobs": null,
+            "finish_reason": "length",
+            "stop_reason": null,
+            "token_ids": null,
+            "routed_experts": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": "vllm-0.24.0+rhaiv.9-d93f0799",
+        "usage": {
+          "prompt_tokens": 52,
+          "total_tokens": 100,
+          "completion_tokens": 48,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "prompt_text": null,
+        "kv_transfer_params": null
+      }
+    },
+    {
+      "at": "2026-12-02T09:22:33.717767+00:00",
+      "http_status": 200,
+      "model": "publishers/sopra-maas-models/models/sopra-qwen-05b",
+      "headers": {},
+      "response": {
+        "id": "chatcmpl-28f76ff0-95a6-41ce-a32a-989ebdf36c80",
+        "object": "chat.completion",
+        "created": 1796203350,
+        "model": "sopra-qwen-05b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "An API (Application Programming Interface) is a set of rules and protocols that allow different software applications to communicate with each other. In this technical workshop demonstration, we will use an API to demonstrate how different tools can interact with each other, such",
+              "refusal": null,
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "reasoning": null
+            },
+            "logprobs": null,
+            "finish_reason": "length",
+            "stop_reason": null,
+            "token_ids": null,
+            "routed_experts": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": "vllm-0.24.0+rhaiv.9-d93f0799",
+        "usage": {
+          "prompt_tokens": 52,
+          "total_tokens": 100,
+          "completion_tokens": 48,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "prompt_text": null,
+        "kv_transfer_params": null
+      }
+    },
+    {
+      "at": "2026-12-02T09:22:37.195582+00:00",
+      "http_status": 200,
+      "model": "publishers/sopra-maas-models/models/sopra-qwen-05b",
+      "headers": {},
+      "response": {
+        "id": "chatcmpl-a71745dc-cbf6-47ab-8b5c-3febc7ab0d04",
+        "object": "chat.completion",
+        "created": 1796203353,
+        "model": "sopra-qwen-05b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "An API (Application Programming Interface) is a set of rules and protocols that allow different software applications to communicate with each other. In this technical workshop demonstration, we will use an API to demonstrate how different tools can interact with each other, such",
+              "refusal": null,
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "reasoning": null
+            },
+            "logprobs": null,
+            "finish_reason": "length",
+            "stop_reason": null,
+            "token_ids": null,
+            "routed_experts": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": "vllm-0.24.0+rhaiv.9-d93f0799",
+        "usage": {
+          "prompt_tokens": 52,
+          "total_tokens": 100,
+          "completion_tokens": 48,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "prompt_text": null,
+        "kv_transfer_params": null
+      }
+    },
+    {
+      "at": "2026-12-02T09:22:37.519043+00:00",
+      "http_status": 429,
+      "model": "publishers/sopra-maas-models/models/sopra-qwen-05b",
+      "headers": {},
+      "response": "Too Many Requests\n"
+    },
+    {
+      "at": "2026-12-02T09:22:39.170470+00:00",
+      "http_status": 200,
+      "model": "sopra-llama-external",
+      "headers": {},
+      "response": {
+        "id": "chatcmpl-38ec4af5-edce-4b6a-b317-35599b59d4db",
+        "object": "chat.completion",
+        "created": 1796203357,
+        "model": "llama-32-3b-instruct",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Here's a brief explanation of what an API is and a simple example:\n\nAn API, or Application Programming Interface, is a set of defined rules that enables different software systems to communicate with each other, allowing data to be exchanged and services to",
+              "refusal": null,
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": null
+            },
+            "logprobs": null,
+            "finish_reason": "length",
+            "stop_reason": null,
+            "token_ids": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "prompt_tokens": 58,
+          "total_tokens": 106,
+          "completion_tokens": 48,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "kv_transfer_params": null
+      }
+    },
+    {
+      "at": "2026-12-02T09:22:40.810232+00:00",
+      "http_status": 200,
+      "model": "sopra-llama-external",
+      "headers": {},
+      "response": {
+        "id": "chatcmpl-a285a1f8-5cfe-4178-b5ca-4d2c372df6d3",
+        "object": "chat.completion",
+        "created": 1796203359,
+        "model": "llama-32-3b-instruct",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Here's a brief explanation of what an API is and a simple example:\n\nAn API, or Application Programming Interface, is a set of defined rules that enables different software systems to communicate with each other, allowing data to be exchanged and services to",
+              "refusal": null,
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": null
+            },
+            "logprobs": null,
+            "finish_reason": "length",
+            "stop_reason": null,
+            "token_ids": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "prompt_tokens": 58,
+          "total_tokens": 106,
+          "completion_tokens": 48,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "kv_transfer_params": null
+      }
+    },
+    {
+      "at": "2026-12-02T09:22:42.437017+00:00",
+      "http_status": 200,
+      "model": "sopra-llama-external",
+      "headers": {},
+      "response": {
+        "id": "chatcmpl-606054d6-6f1d-4090-a3e5-020466b92a9d",
+        "object": "chat.completion",
+        "created": 1796203361,
+        "model": "llama-32-3b-instruct",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Here's a brief explanation of what an API is and a simple example:\n\nAn API, or Application Programming Interface, is a set of defined rules that enables different software systems to communicate with each other, allowing data to be exchanged and services to",
+              "refusal": null,
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": null
+            },
+            "logprobs": null,
+            "finish_reason": "length",
+            "stop_reason": null,
+            "token_ids": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "prompt_tokens": 58,
+          "total_tokens": 106,
+          "completion_tokens": 48,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "kv_transfer_params": null
+      }
+    },
+    {
+      "at": "2026-12-02T09:22:42.748644+00:00",
+      "http_status": 429,
+      "model": "sopra-llama-external",
+      "headers": {},
+      "response": "Too Many Requests\n"
+    },
+    {
+      "at": "2026-12-02T09:23:50.982122+00:00",
+      "http_status": 200,
+      "model": "publishers/sopra-maas-models/models/sopra-qwen-05b",
+      "headers": {},
+      "response": {
+        "id": "chatcmpl-c71e335d-e7c1-4f58-ac3c-b0956cc26058",
+        "object": "chat.completion",
+        "created": 1796203428,
+        "model": "sopra-qwen-05b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "An API (Application Programming Interface) is a set of rules and protocols that allow different software applications to communicate with each other. In this technical workshop demonstration, we will use an API to demonstrate how different tools can interact with each other, such",
+              "refusal": null,
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "reasoning": null
+            },
+            "logprobs": null,
+            "finish_reason": "length",
+            "stop_reason": null,
+            "token_ids": null,
+            "routed_experts": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": "vllm-0.24.0+rhaiv.9-d93f0799",
+        "usage": {
+          "prompt_tokens": 52,
+          "total_tokens": 100,
+          "completion_tokens": 48,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "prompt_text": null,
+        "kv_transfer_params": null
+      },
+      "wave": 2
+    },
+    {
+      "at": "2026-12-02T09:23:54.235460+00:00",
+      "http_status": 200,
+      "model": "publishers/sopra-maas-models/models/sopra-qwen-05b",
+      "headers": {},
+      "response": {
+        "id": "chatcmpl-60b75065-de6f-4bdb-a754-80d89cc74afd",
+        "object": "chat.completion",
+        "created": 1796203431,
+        "model": "sopra-qwen-05b",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "An API (Application Programming Interface) is a set of rules and protocols that allow different software applications to communicate with each other. In this technical workshop demonstration, we will use an API to demonstrate how different tools can interact with each other, such",
+              "refusal": null,
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "reasoning": null
+            },
+            "logprobs": null,
+            "finish_reason": "length",
+            "stop_reason": null,
+            "token_ids": null,
+            "routed_experts": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": "vllm-0.24.0+rhaiv.9-d93f0799",
+        "usage": {
+          "prompt_tokens": 52,
+          "total_tokens": 100,
+          "completion_tokens": 48,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "prompt_text": null,
+        "kv_transfer_params": null
+      },
+      "wave": 2
+    },
+    {
+      "at": "2026-12-02T09:23:55.867636+00:00",
+      "http_status": 200,
+      "model": "sopra-llama-external",
+      "headers": {},
+      "response": {
+        "id": "chatcmpl-5da26938-a661-4da8-8baf-a6185f712a61",
+        "object": "chat.completion",
+        "created": 1796203434,
+        "model": "llama-32-3b-instruct",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Here's a brief explanation of what an API is and a simple example:\n\nAn API, or Application Programming Interface, is a set of defined rules that enables different software systems to communicate with each other, allowing data to be exchanged and services to",
+              "refusal": null,
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": null
+            },
+            "logprobs": null,
+            "finish_reason": "length",
+            "stop_reason": null,
+            "token_ids": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "prompt_tokens": 58,
+          "total_tokens": 106,
+          "completion_tokens": 48,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "kv_transfer_params": null
+      },
+      "wave": 2
+    },
+    {
+      "at": "2026-12-02T09:23:57.512573+00:00",
+      "http_status": 200,
+      "model": "sopra-llama-external",
+      "headers": {},
+      "response": {
+        "id": "chatcmpl-91db71b9-2be9-4d71-82a2-d1b1326ca09a",
+        "object": "chat.completion",
+        "created": 1796203436,
+        "model": "llama-32-3b-instruct",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Here's a brief explanation of what an API is and a simple example:\n\nAn API, or Application Programming Interface, is a set of defined rules that enables different software systems to communicate with each other, allowing data to be exchanged and services to",
+              "refusal": null,
+              "annotations": null,
+              "audio": null,
+              "function_call": null,
+              "tool_calls": [],
+              "reasoning_content": null
+            },
+            "logprobs": null,
+            "finish_reason": "length",
+            "stop_reason": null,
+            "token_ids": null
+          }
+        ],
+        "service_tier": null,
+        "system_fingerprint": null,
+        "usage": {
+          "prompt_tokens": 58,
+          "total_tokens": 106,
+          "completion_tokens": 48,
+          "prompt_tokens_details": null
+        },
+        "prompt_logprobs": null,
+        "prompt_token_ids": null,
+        "kv_transfer_params": null
+      },
+      "wave": 2
+    }
+  ],
+  "summary": {
+    "requests": 12,
+    "successful_requests": 10,
+    "rate_limited_requests": 2,
+    "response_total_tokens": 1030,
+    "by_model": {
+      "publishers/sopra-maas-models/models/sopra-qwen-05b": {
+        "requests": 6,
+        "tokens": 500
+      },
+      "sopra-llama-external": {
+        "requests": 6,
+        "tokens": 530
+      }
+    }
+  },
+  "traffic_finished_at": "2026-12-02T09:23:57.512573+00:00",
+  "dashboard_verification": {
+    "user": "sopra-demo-user",
+    "tab": "Usage (logs)",
+    "time_range": "Last 30 minutes",
+    "total_tokens_display": "1K",
+    "total_requests": 12,
+    "total_rate_limited": 2,
+    "success_rate_percent": 83.3,
+    "breakdown_tokens": {
+      "sopra-qwen-05b": 500,
+      "llama-32-3b-instruct": 530
+    },
+    "screenshots": [
+      "docs/screenshots/17-consommation-utilisateur-20261202.png",
+      "docs/screenshots/18-courbe-tokens-20261202.png"
+    ]
+  },
+  "admin_dashboard_verification": {
+    "user": "admin",
+    "tab": "All usage (logs)",
+    "time_range": "Last 6 hours",
+    "total_tokens_display": "1K",
+    "total_requests": 12,
+    "total_rate_limited": 2,
+    "success_rate_percent": 83.3,
+    "active_users": 1,
+    "screenshot": "docs/screenshots/19-consommation-admin-20261202.png"
+  },
+  "temporary_key": {
+    "name": "sopra-observabilite-20261202",
+    "revoked_after_traffic": true,
+    "catalog_status_after_revocation": 403
+  }
+}

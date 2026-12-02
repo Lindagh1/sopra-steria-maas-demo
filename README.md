@@ -33,6 +33,8 @@ La répétition a validé deux inférences réelles en 200, une séquence 200 �
 
 Le 1 décembre, le kit a été corrigé pour afficher **Sopra — vLLM CPU** dans la console, grâce à une configuration locale du modèle. La correction a été vérifiée dans l'UI et réappliquée sans différence, sans redémarrage du pod. Le conducteur contient la nouvelle capture.
 
+Le 2 décembre, une préparation avec de vrais appels a alimenté les dashboards : **1 030 tokens, 12 requêtes, 2 refus par quota**. Voir [les captures récentes et la procédure pour actualiser les compteurs avant une séance](docs/observability.md#9-préparer-des-chiffres-récents-avant-la-séance). Les fenêtres de temps glissantes ne conservent pas indéfiniment ces chiffres à l'écran.
+
 ## Pour les équipes qui veulent réinstaller ou adapter
 
 Le présentateur n'a pas à exécuter ces opérations pendant la séance.
