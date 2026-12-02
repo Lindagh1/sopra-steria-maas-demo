@@ -111,10 +111,15 @@ def native_runtime_config():
 def native(c):
     c.snapshot()
     for path in ('manifests/01-identity/group.yaml','manifests/01-identity/consumer-project.yaml','manifests/01-identity/genai-reader.yaml','manifests/02-model/namespace.yaml','manifests/02-model/cpu-runtime-config.yaml','manifests/02-model/cpu-hardware-profile.yaml','manifests/02-model/llminferenceservice.yaml','manifests/02-model/maasmodelref.yaml'):
+        if path == 'manifests/01-identity/group.yaml' and not c.config['manage_group']:
+            c.get('group', c.config['group'])
+            print('Groupe existant conservé : '+c.config['group'], flush=True)
+            continue
         c.file(path)
         if path == 'manifests/02-model/cpu-runtime-config.yaml':
             c.apply_object(native_runtime_config())
     c.wait('Modèle natif CPU',lambda:c.ready('llminferenceservice',c.config['native_name'],c.config['model_namespace']),1200)
+    c.wait('Publication MaaS native',lambda:c.ready('maasmodelref',c.config['native_name'],c.config['model_namespace']))
 
 
 def external(c):
@@ -152,6 +157,9 @@ def external(c):
     provider['metadata'].pop('annotations',None)
     c.apply_object(provider)
     for kind in ('model','maasmodelref'):c.file('manifests/02-external/'+kind+'.yaml')
+    for kind,name in [('externalprovider','sopra-llama-provider'),('externalmodel',c.config['external_name']),
+                      ('maasmodelref',c.config['external_name'])]:
+        c.wait('Publication '+kind,lambda kind=kind,name=name:c.ready(kind,name,ns))
 
 
 def usage(c):

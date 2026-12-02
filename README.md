@@ -46,6 +46,10 @@ Le présentateur n'a pas à exécuter ces opérations pendant la séance.
 - [Paramètres du scénario](config/demo.yaml) et [versions testées](config/versions-tested.json).
 - [Limites et points à confirmer avec le support](docs/known-limitations.md).
 
+**Relances sur une nouvelle sandbox :** la configuration peut être fournie par `DEMO_CONFIG`, avec un journal distinct par UID de cluster. Le stockage est découvert puis conservé, le compte témoin est configurable et un groupe IAM existant peut être référencé sans modifier ses membres. `setup.sh --check` contrôle les prérequis ; `setup.sh --apply` contrôle puis installe, et peut être relancé avec les mêmes paramètres. La préparation des compteurs est séparée et mémorisée par nom de séance. [Commandes et conditions de conservation de l'état](docs/installation-technique.md#installer-puis-rejouer).
+
+**Vérification du 2 décembre : 62 objets inchangés après réapplication des sept phases, 17 contrôles cluster réussis et 24 tests locaux réussis.** Cette preuve concerne sandbox203 ; l'installation complète sur une seconde sandbox reste à valider. [Rapport et résultats datés](docs/validation-report.md#relance-et-portabilité--2-décembre-2026).
+
 Pour récupérer les fichiers sans Git ni terminal, utiliser le bouton vert **Code → Download ZIP** de GitHub, puis extraire l'archive. Les identifiants privés et les sauvegardes `.state/` ne font pas partie du téléchargement.
 
 ## Périmètre de validation

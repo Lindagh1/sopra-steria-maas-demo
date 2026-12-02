@@ -17,7 +17,7 @@ def provision(c, prepare_browser=False):
     if len(providers)!=1:
         raise RuntimeError('Cette commande est réservée à la sandbox Keycloak/rhbk. Pour un autre IdP, utiliser les comptes existants.')
     issuer=providers[0]['openID']['issuer'];base,realm=issuer.rsplit('/realms/',1)
-    names=[c.config['username'],'sopra-no-access']
+    names=[c.config['username'],c.config['witness_username']]
     if not c.apply:
         print('PLAN : créer seulement les comptes absents '+', '.join(names)+' sur '+issuer)
         return

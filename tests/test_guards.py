@@ -16,7 +16,7 @@ import yaml
 
 class GuardTests(unittest.TestCase):
     def test_wrong_cluster_stops_before_resource_access(self):
-        with patch.dict(os.environ,{'EXPECTED_SERVER':'https://expected:6443'}), \
+        with patch.dict(os.environ,{'EXPECTED_SERVER':'https://expected:6443','KUBECONFIG':'/private/config'}), \
              patch.object(Cluster,'oc',return_value={'clusters':[{'cluster':{'server':'https://other:6443'}}]}), \
              patch.object(Cluster,'get') as get:
             with self.assertRaisesRegex(RuntimeError,'EXPECTED_SERVER'):Cluster(True)

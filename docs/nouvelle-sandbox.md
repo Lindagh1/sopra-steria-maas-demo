@@ -8,6 +8,10 @@
 
 « Idempotent » signifie que l'on peut réappliquer les mêmes paramètres sur une installation gérée par le kit sans créer de doublons. Cela ne garantit pas la compatibilité avec tout nouveau cluster.
 
+**Parcours de relance :** sélectionner le kubeconfig et la configuration de la nouvelle sandbox, lancer `./scripts/setup.sh --check`, puis `./scripts/setup.sh --apply`. Pour les relances, conserver cette configuration et le dossier privé `.state/`. Chaque UID de cluster possède son propre journal, ses paramètres et ses résultats. Le contrôle `python3 scripts/check_idempotence.py --apply` réapplique les sept phases et compare les objets avant/après, y compris les empreintes des secrets.
+
+La préparation des chiffres d'observabilité est séparée : `setup.sh` n'envoie aucun appel d'inférence. `prepare_usage.py` mémorise le nom de séance pour empêcher de rejouer une série déjà terminée ou interrompue ; voir [la procédure](installation-technique.md#préparer-les-compteurs-une-fois-par-séance).
+
 ## 1. Ce qui doit être prêt avant le lancement
 
 Ces contrôles sont réalisés par l'équipe plateforme avant la séance.
@@ -15,11 +19,11 @@ Ces contrôles sont réalisés par l'équipe plateforme avant la séance.
 - [ ] **OpenShift AI et KServe prêts.** Référence testée : RHOAI **3.5.4**, OpenShift **4.20.46**. Une autre combinaison demande une validation, même si les numéros sont proches.
 - [ ] `DataScienceCluster/default-dsc`, `DSCInitialization/default-dsci` et `redhat-ods-applications/OdhDashboardConfig/odh-dashboard-config` existent. Ces noms sont utilisés directement par les scripts ; des noms différents demandent une adaptation.
 - [ ] Le serving fournit **LLMInferenceService**, ses configurations et ses contrôleurs. L'infrastructure **Gateway API/OpenShift Gateway Controller** est disponible. Créer une GatewayClass ne suffit pas à installer son contrôleur.
-- [ ] Le monitoring des projets utilisateurs et les composants nécessaires au catalogue utilisateur sont disponibles. La phase `monitoring` configure la pile RHOAI ; elle n'installe pas toutes les dépendances OpenShift. Vérifier le parcours **Gen AI studio** avec un compte non administrateur.
+- [ ] Le monitoring RHOAI reste en gestion `Managed` dans DSCI ; les phases `operators` et `monitoring` préparent COO et la pile RHOAI. Le kit vérifie ensuite `MonitoringStackAvailable`. La pile OpenShift User Workload Monitoring est distincte et n'est pas exigée par ce parcours RHOAI 3.5 ; voir [la précision de version](prerequis-sopra-steria.md#1-plateforme-et-version--responsable-plateforme). Vérifier aussi les composants du catalogue et le parcours **Gen AI studio** avec un compte non administrateur.
 - [ ] Les catalogues offrent les bundles épinglés dans `manifests/00-platform/operators/`, ou des versions de remplacement ont été choisies et revalidées. Le kit ne choisit pas silencieusement une nouvelle version.
 - [ ] Accès aux images **registry.redhat.io**, **quay.io/rh-aiservices-bu**, aux poids Hugging Face et à leurs redirections. En environnement déconnecté, préparer les miroirs et adapter les URI/images.
 - [ ] Capacité disponible sur un nœud compatible avec l'image CPU : Qwen demande **2 CPU / 6 GiB**, avec limites à **4 CPU / 12 GiB**. Prévoir en plus les opérateurs, la gateway, la base, l'observabilité et le modèle externe ; ces chiffres ne représentent pas la capacité totale du cluster.
-- [ ] Une StorageClass dynamique **par défaut** fonctionne pour les PVC PostgreSQL/MinIO et le stockage de métriques. `storage_class` dans les paramètres configure Loki. Sans classe par défaut, adapter aussi les autres demandes de stockage.
+- [ ] Une StorageClass dynamique **par défaut** fonctionne pour le stockage de métriques. `storage_class: auto` sélectionne cette classe pour Loki et les nouveaux PVC PostgreSQL/MinIO ; un nom explicite permet d'en choisir une autre. Le kit conserve le choix enregistré pour ce cluster et la classe des PVC existants.
 - [ ] Le DNS et les certificats permettent d'exposer `maas.<domaine-ingress>` et `sopra-llama-backend.<domaine-ingress>` en HTTPS, depuis le poste de préparation et le navigateur. Les flux internes gateway, authentification, quotas, backend et stockage sont autorisés.
 - [ ] Un administrateur peut préparer la plateforme. Le consommateur présenté ensuite n'a pas ces privilèges.
 
@@ -40,10 +44,10 @@ Si le nom du Service, l'identifiant OpenAI, le chemin, TLS ou l'authentification
 ## 3. Paramètres et comptes à préparer
 
 1. Utiliser un kubeconfig privé propre au nouveau cluster et son URL dans `EXPECTED_SERVER`. Le kit vérifie la cible et range son journal sous l'UID du cluster.
-2. Adapter les namespaces des projets, les noms de modèles/backend, le groupe, l'utilisateur, le stockage et les quotas dans `config/demo.yaml`, avant la première application.
+2. Copier `config/demo.yaml` dans un fichier local et définir `DEMO_CONFIG` avec son chemin absolu, ou modifier le fichier par défaut avant la première application. Adapter les projets, modèles/backend, `group`, `username`, `witness_username`, le stockage et les quotas. Après la première application, les noms et le choix de stockage sont conservés dans `.state/<UID>/parameters.json` ; un changement est refusé pour éviter de créer une seconde installation par erreur. Les quotas restent modifiables.
 3. Conserver le tenant par défaut pour ce scénario : `models-as-a-service`, gateway `openshift-ingress/maas-default-gateway`. Un tenant dédié demande une adaptation supplémentaire.
 4. Préparer un admin, un consommateur et un témoin sans abonnement. `identity.py` attend le fournisseur **rhbk/Keycloak** et le Secret `keycloak/keycloak-initial-admin` ; il n'installe pas Keycloak. `--prepare-browser` dépend aussi du fixture `KeycloakRealmImport/sso` et de son compte admin.
-5. Pour Azure AD ou un autre IdP, utiliser ses comptes. Le témoin `sopra-no-access` figure encore dans les manifestes de droits ; adapter son nom si nécessaire. Pour un groupe existant, lire la [fiche client](prerequis-sopra-steria.md).
+5. Pour Azure AD ou un autre IdP, utiliser ses comptes dans `username` et `witness_username`. Pour un groupe existant, définir `manage_group: false` : le kit référence ce groupe sans modifier ses membres. Le contrôle préalable vérifie qu'il contient le consommateur et exclut le témoin. Pour un groupe dédié créé par le kit, garder `manage_group: true`. Voir la [fiche client](prerequis-sopra-steria.md).
 
 Les accès de l'ancienne sandbox ne sont pas réutilisés. Ne pas copier son journal dans le dossier du nouveau cluster. Conserver le journal du nouveau cluster pour ses propres relances. La fiche privée `ACCES-PRIVES.md` du présentateur doit être préparée séparément ; `setup.sh` ne la génère pas.
 
@@ -51,11 +55,13 @@ Les accès de l'ancienne sandbox ne sont pas réutilisés. Ne pas copier son jou
 
 Les sept phases préparent les dépendances RHCL/observabilité, la gateway, PostgreSQL, les paramètres MaaS, Qwen CPU, la publication du backend existant, le stockage de logs et la gouvernance.
 
-Le domaine ingress des Routes est découvert automatiquement. Les noms des composants partagés, les comptes et les liens du conducteur ne le sont pas tous.
+Le domaine ingress des Routes et, par défaut, le stockage sont découverts automatiquement. Les noms des composants partagés restent imposés ; les comptes sont paramétrables, les liens du conducteur restent à adapter.
 
-Faire d'abord l'[inventaire technique](../scripts/preflight.sh). **Il collecte des informations ; ce n'est pas un verdict automatique de compatibilité.** Les scripts refusent d'adopter un objet préexistant qu'ils ne gèrent pas, y compris un groupe ou une GatewayClass. Sur une plateforme déjà équipée, sélectionner et adapter les phases utiles avec son responsable.
+Lancer `./scripts/setup.sh --check` : ce contrôle bloquant en lecture seule vérifie la cible, les droits de préparation, les objets RHOAI attendus, les API de serving/gateway, le stockage, la gestion du monitoring RHOAI, le backend prêt, les canaux des catalogues et les collisions de propriété connues. Il ne prouve pas l'accès aux images, la capacité disponible, la résolution DNS/TLS externe ni la présence de chaque ancien bundle épinglé. L'[inventaire technique détaillé](../scripts/preflight.sh) reste disponible pour le diagnostic.
 
-Les commandes sont dans [Installation et maintenance](installation-technique.md). `setup.sh` sans argument affiche seulement l'ordre des phases ; il ne teste pas les prérequis. Une erreur pendant `--apply` arrête la suite mais ne retire pas les ressources déjà créées.
+Les scripts refusent d'adopter un objet préexistant qu'ils ne gèrent pas. Avec `manage_group: false`, le groupe IAM est seulement référencé. Sur une plateforme déjà équipée, sélectionner et adapter les phases utiles avec son responsable.
+
+Les commandes sont dans [Installation et maintenance](installation-technique.md). `setup.sh` sans argument affiche seulement l'ordre des phases. `--apply` exécute d'abord les contrôles de `--check`. Une erreur pendant l'installation arrête la suite mais ne retire pas les ressources déjà créées : corriger sa cause puis relancer avec les mêmes paramètres. Ne pas supprimer `.state/` pour contourner un arrêt.
 
 ## 5. Quand peut-on dire que la nouvelle sandbox fonctionne ?
 

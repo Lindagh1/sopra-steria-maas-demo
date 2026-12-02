@@ -2,6 +2,9 @@ model_namespace: sopra-maas-models
 consumer_namespace: sopra-maas-consumer
 group: sopra-demo-users
 username: sopra-demo-user
+witness_username: sopra-no-access
+# false : référencer un groupe existant, sans modifier ses membres.
+manage_group: true
 tenant_namespace: models-as-a-service
 native_name: sopra-qwen-05b
 external_name: sopra-llama-external
@@ -12,4 +15,5 @@ gateway_namespace: openshift-ingress
 token_limit: 256
 token_window: 1m
 
-storage_class: gp3-csi
+# auto : découvrir la classe par défaut puis la conserver pour ce cluster.
+storage_class: auto

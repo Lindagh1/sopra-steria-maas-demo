@@ -28,6 +28,18 @@ Le formulaire RHOAI a été ouvert et parcouru : méthode **LLM inference servic
 
 La configuration locale et le modèle ont été réappliqués : **2 objets comparés, aucune différence** d'UID, génération, spécification ou annotations. Les 6 tests de garde-fous et les 16 contrôles cluster ont réussi. L'export inclut maintenant 44 objets sans Secret. Ce contrôle ciblé complète le bilan historique des 61 objets ; les sept phases n'ont pas été réappliquées pendant la présentation. Aucune nouvelle inférence n'a été effectuée pour cette correction. [Preuve du contrôle](results/cpu-config-fix.json).
 
+## Relance et portabilité — 2 décembre 2026
+
+Les **sept phases ont été réappliquées sur sandbox203** avec les nouveaux contrôles, puis vérifiées. À **09:53 UTC (10:53 à Paris)**, **62 objets comparés, aucune différence** d'UID, génération, contenu, labels ou annotations prises en compte. Les contenus comprennent les spécifications, données, droits et empreintes des secrets ; les valeurs des secrets ne sont pas exportées. L'annotation technique `kubectl.kubernetes.io/last-applied-configuration` est exclue. [Résultat daté](results/idempotence-20261202.json).
+
+Les **17 contrôles cluster** ont réussi avant et après : les deux modèles et leurs publications, gouvernance, tenant, gateway, Loki, monitoring RHOAI, backend original et droits du consommateur. Le contrôle de monitoring `DSCI/MonitoringStackAvailable` complète les 16 contrôles historiques. La configuration locale du runtime ajoutée le 1 décembre explique le passage de 61 à 62 objets. [Vérifications finales](results/cluster-checks-20261202.json).
+
+Les **24 tests locaux** ont réussi avec `python3 -m unittest discover -s tests`. Ils couvrent les garde-fous existants, la séparation des paramètres de deux clusters simulés, le refus d'un changement de noms sur le même cluster, la conservation du stockage, le groupe IAM en lecture seule, le compte témoin configurable, les collisions avant installation et les appels de préparation bornés. Les tests de séance vérifient l'absence de renvoi après succès ou interruption et le refus d'une préparation concurrente du même nom.
+
+Le mode plan de `prepare_usage.py` a également retrouvé l'URL de cette sandbox sans envoyer d'appel HTTP. **Son mode d'envoi a été testé avec des réponses de test, pas avec une nouvelle série réelle pendant cette vérification.** Les chiffres d'observabilité présentés plus bas proviennent des appels réels effectués plus tôt le même jour. Le contrôle d'idempotence n'a pas généré de consommation.
+
+La configuration par environnement, le stockage automatique puis mémorisé et les comptes personnalisables rendent le kit réutilisable dans le périmètre documenté. **Une installation complète suivie d'une relance sur une seconde sandbox réelle n'a pas été exécutée.** Les tests locaux sur deux identités de cluster ne remplacent pas cette validation. Les prérequis RHOAI/serving/backend restent ceux de [Nouvelle sandbox](nouvelle-sandbox.md).
+
 ## Lire les preuves
 
 **Actualisation du 2 décembre 2026 :** 12 nouveaux appels de Chat Completions ont été envoyés à travers MaaS avec `sopra-demo-user`, entre 09:22 et 09:24 UTC. Dix ont réussi et deux ont reçu 429. Les réponses et le détail du dashboard totalisent **1 030 tokens** : 500 pour Qwen, 530 pour Llama. Les appels ont de nouveau réussi après la fenêtre de quota. La vue personnelle affiche **1K**, **12**, **2**, **83,3 %**, avec une courbe pour les deux modèles. [Preuve de cette préparation](results/observability-20261202.json) et [captures/commentaire](observability.md#9-préparer-des-chiffres-récents-avant-la-séance). La clé temporaire de préparation a été révoquée ensuite ; son accès au catalogue a été refusé en HTTP 403. Les compteurs de cette série sont distincts de ceux du 30 novembre ci-dessus.
@@ -43,7 +55,7 @@ Les JSON ne contiennent pas les clés. Les réponses volontairement courtes n'in
 
 ## Vérifications locales et périmètre
 
-Les **6 tests unitaires réussis** portent sur les garde-fous : arrêt sur mauvais cluster, refus d'adopter des ressources étrangères, rendu des noms, protection du secret dans curl, HTTPS et contrôle strict de l'adoption des objets de gouvernance recréés par l'UI. Validation de syntaxe Python/Bash/YAML, liens documentaires locaux et archive sans credentials.
+Les **6 tests unitaires initiaux du 30 novembre** portaient sur les garde-fous : arrêt sur mauvais cluster, refus d'adopter des ressources étrangères, rendu des noms, protection du secret dans curl, HTTPS et contrôle strict de l'adoption des objets de gouvernance recréés par l'UI. Validation de syntaxe Python/Bash/YAML, liens documentaires locaux et archive sans credentials. La suite comprend désormais les **24 tests réussis** décrits dans la section du 2 décembre.
 
 Le reset et la suppression ciblée ont été vérifiés en **dry-run serveur**. L'installation prête n'a pas été détruite pour tester le nettoyage. L'expiration naturelle, Azure AD, deux tenants indépendants, la haute disponibilité, un cluster sans LB externe et RHOAI 3.5.0 n'ont pas été testés. Voir [les limites](known-limitations.md).
 

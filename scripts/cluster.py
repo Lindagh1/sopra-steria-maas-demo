@@ -17,7 +17,11 @@ LABEL = 'app.kubernetes.io/managed-by'
 class Cluster:
     def __init__(self, apply=False):
         self.apply = apply
+        if not os.environ.get('KUBECONFIG'):
+            raise RuntimeError('Définir KUBECONFIG avec un fichier dédié au cluster cible.')
         config = self.oc('config', 'view', '--minify', '-o', 'json', json_output=True)
+        if len(config.get('clusters', [])) != 1:
+            raise RuntimeError('Sélectionner un contexte Kubernetes unique dans KUBECONFIG.')
         target = config['clusters'][0]['cluster']
         expected = os.environ.get('EXPECTED_SERVER', '').rstrip('/')
         if not expected or target['server'].rstrip('/') != expected:
@@ -29,9 +33,14 @@ class Cluster:
         self.state.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.journal_path = self.state / 'journal.json'
         self.journal = json.loads(self.journal_path.read_text()) if self.journal_path.exists() else {'server': expected, 'cluster_uid': uid, 'objects': {}}
-        if self.journal['server'] != expected:
-            raise RuntimeError('Le journal appartient à un autre serveur.')
-        self.config = yaml.safe_load((ROOT / 'config/demo.yaml').read_text())
+        if self.journal['server'] != expected or self.journal.get('cluster_uid') != uid:
+            raise RuntimeError('Le journal appartient à un autre cluster ou serveur.')
+        config_path = pathlib.Path(os.environ.get('DEMO_CONFIG', ROOT / 'config/demo.yaml')).expanduser()
+        self.config = yaml.safe_load(config_path.read_text())
+        if not isinstance(self.config, dict):
+            raise RuntimeError('DEMO_CONFIG doit désigner un fichier YAML de paramètres.')
+        self.config.setdefault('witness_username', 'sopra-no-access')
+        self.config.setdefault('manage_group', True)
         for key,value in {'tenant_namespace':'models-as-a-service','gateway_name':'maas-default-gateway','gateway_namespace':'openshift-ingress'}.items():
             if self.config.get(key)!=value:
                 raise RuntimeError(f'Ce kit valide le tenant par défaut uniquement : {key} doit rester {value}.')
@@ -39,14 +48,58 @@ class Cluster:
         for key in ('model_namespace','consumer_namespace','native_name','external_name','legacy_namespace','legacy_name'):
             if not re.fullmatch(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?',self.config[key]):
                 raise RuntimeError('Nom Kubernetes invalide : '+key)
-        if not isinstance(self.config['token_limit'],int) or self.config['token_limit']<1:
+        if type(self.config['token_limit']) is not int or self.config['token_limit']<1:
             raise RuntimeError('token_limit doit être un entier positif.')
+        if not re.fullmatch(r'[1-9][0-9]*(s|m|h|d)', str(self.config['token_window'])):
+            raise RuntimeError('token_window doit être une durée positive, par exemple 1m.')
+        if type(self.config['manage_group']) is not bool:
+            raise RuntimeError('manage_group doit être true ou false.')
+        for key in ('username', 'witness_username', 'group'):
+            if not isinstance(self.config[key], str) or not self.config[key].strip():
+                raise RuntimeError('Identité manquante : '+key)
+        if self.config['username'] == self.config['witness_username']:
+            raise RuntimeError('Le consommateur et le témoin doivent être deux comptes distincts.')
+        self.resolve_parameters()
+
+    def resolve_parameters(self):
+        """Keep one deployment identity and storage choice per cluster across reruns."""
+        path = self.state / 'parameters.json'
+        stored = json.loads(path.read_text()) if path.exists() else {}
+        if self.config.get('storage_class') == 'auto':
+            selected = stored.get('storage_class')
+            if not selected:
+                # Upgrade of an older kit: keep the existing owned Loki's choice.
+                loki = self.get('lokistack', 'usage', 'redhat-ods-monitoring', optional=True)
+                if loki and loki['metadata'].get('labels', {}).get(LABEL) == MANAGER:
+                    selected = loki['spec'].get('storageClassName')
+            if not selected:
+                classes = self.get('storageclass')['items']
+                defaults = [x['metadata']['name'] for x in classes if any(
+                    x['metadata'].get('annotations', {}).get(a) == 'true' for a in
+                    ('storageclass.kubernetes.io/is-default-class', 'storageclass.beta.kubernetes.io/is-default-class'))]
+                if len(defaults) != 1:
+                    raise RuntimeError('storage_class=auto exige une seule StorageClass par défaut ; renseigner storage_class explicitement.')
+                selected = defaults[0]
+            self.config['storage_class'] = selected
+        if not isinstance(self.config.get('storage_class'), str) or not self.config['storage_class']:
+            raise RuntimeError('storage_class doit être auto ou un nom de StorageClass.')
+        stable = {k:v for k,v in self.config.items() if k not in ('token_limit','token_window')}
+        changed = [k for k in stable if k in stored and stored[k] != stable[k]]
+        if changed:
+            raise RuntimeError('Paramètres d’installation modifiés sur ce cluster : '+', '.join(changed)+
+                               '. Une migration explicite est nécessaire ; aucune ressource modifiée.')
+        if self.apply and stable != stored:
+            tmp = path.with_suffix('.tmp')
+            tmp.write_text(json.dumps(stable, indent=2)+'\n')
+            tmp.chmod(0o600)
+            tmp.replace(path)
 
     def render(self, value):
         defaults={'sopra-maas-models':'model_namespace','sopra-maas-consumer':'consumer_namespace',
                   'sopra-demo-users':'group','sopra-demo-user':'username','sopra-qwen-05b':'native_name',
                   'sopra-llama-external':'external_name','gp3-csi':'storage_class',
-                  'llama-32-3b-instruct':'legacy_name','my-first-model':'legacy_namespace'}
+                  'llama-32-3b-instruct':'legacy_name','my-first-model':'legacy_namespace',
+                  'sopra-no-access':'witness_username'}
         if isinstance(value,dict):return {k:self.render(v) for k,v in value.items()}
         if isinstance(value,list):return [self.render(v) for v in value]
         if isinstance(value,str):
@@ -103,6 +156,8 @@ class Cluster:
         meta = obj['metadata']
         kind, name, ns = obj['kind'], meta['name'], meta.get('namespace')
         old = self.get(kind, name, ns, optional=True)
+        if kind == 'PersistentVolumeClaim' and 'storageClassName' not in obj['spec']:
+            obj['spec']['storageClassName'] = (old or {}).get('spec', {}).get('storageClassName', self.config['storage_class'])
         if old and old['metadata'].get('labels', {}).get(LABEL) != MANAGER:
             if kind == 'Namespace':
                 print(f'Namespace existant conservé : {name}', flush=True)

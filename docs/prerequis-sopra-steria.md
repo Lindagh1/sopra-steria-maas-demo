@@ -12,7 +12,9 @@ Le cluster client `dps-demo` a été annoncé en **RHOAI 3.5.0**. Notre répéti
 - [ ] Confirmer l'accès au catalogue utilisateur, aux clés API, à l'administration des abonnements et à l'observabilité. Les écrans et options peuvent différer entre 3.5.0 et 3.5.4.
 - [ ] Rapprocher les cases **04541689** et **04541847** des réponses support concernant la mémoire et le hostname. Leur résolution n'a pas été vérifiée par ce kit ; un succès en 3.5.4 ne prouve pas une correction en 3.5.0.
 
-La documentation Red Hat 3.5 demande notamment RHCL 1.4.x/Kuadrant, une Gateway API avec TLS, le monitoring des projets utilisateurs et PostgreSQL 14 ou ultérieur pour les clés. Les flags du dashboard dépendent des fonctions présentées. Vérifier ces exigences dans le [guide officiel MaaS](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/govern_llm_access_with_models-as-a-service/deploy-and-manage-models-as-a-service), selon la version installée. Les parcours vLLM MaaS, modèles externes et multi-tenant ont un périmètre Technology Preview à faire confirmer pour leur version et leur usage.
+Vérifier RHCL/Kuadrant, la Gateway API avec TLS, PostgreSQL et les flags du dashboard dans le [guide officiel MaaS](https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/govern_llm_access_with_models-as-a-service/deploy-and-manage-models-as-a-service), selon la version installée. Les parcours vLLM MaaS, modèles externes et multi-tenant ont un périmètre Technology Preview à faire confirmer pour leur version et leur usage.
+
+**Monitoring, précision vérifiée le 2 décembre :** le guide officiel consulté mentionne User Workload Monitoring. Le [guide technique des auteurs des exemples, pour RHOAI 3.5](https://rh-aiservices-bu.github.io/rhoai-maas-guide/modules/main/07-observability.html) décrit une pile COO/MonitoringStack pilotée par DSCI et indique qu'UWM n'est plus nécessaire à ce parcours. Notre sandbox 3.5.4 utilise cette pile, avec `MonitoringStackAvailable=True`, sans ConfigMap `openshift-monitoring/cluster-monitoring-config`. Le kit contrôle cette architecture ; confirmer celle du client et les exigences support de sa version avant d'y transposer le scénario.
 
 ## 2. Accès et identité — responsables IAM et plateforme
 
@@ -23,7 +25,7 @@ La documentation Red Hat 3.5 demande notamment RHCL 1.4.x/Kuadrant, une Gateway 
 - [ ] Le consommateur n'a pas de droits de gestion des abonnements, de modification des modèles ou de lecture du Secret provider. Ses droits de consultation du projet consommateur sont vérifiés.
 - [ ] Une durée de validité de clé et un canal privé de remise des accès sont convenus. Le présentateur récupère ses accès avant le partage d'écran.
 
-**Adaptation aux comptes client :** ne pas exécuter `identity.py` pour Azure AD. La phase `native` contient la création d'un Group OpenShift et refuse un groupe existant non géré par le kit. Avec un groupe d'entreprise déjà synchronisé, conserver sa gestion IAM et adapter la phase/les manifestes pour le référencer sans réappliquer sa liste de membres. Le témoin `sopra-no-access` figure aussi dans les manifestes de droits : remplacer ce nom si nécessaire.
+**Adaptation aux comptes client :** ne pas exécuter `identity.py` pour Azure AD. Renseigner `username`, `witness_username` et `group` dans la configuration. Avec un groupe d'entreprise déjà synchronisé, définir `manage_group: false` pour le référencer sans réappliquer sa liste de membres. Le contrôle préalable exige que le consommateur appartienne au groupe et que le témoin en soit exclu. `manage_group: true` reste réservé à un groupe dédié géré par le kit.
 
 ## 3. Les deux modèles — responsable serving
 
@@ -47,7 +49,7 @@ Le raccordement automatisé actuel attend un **InferenceService interne avec Ser
 - [ ] Flux réseau autorisés : gateway vers authentification et quotas, gateway vers modèles, API MaaS vers PostgreSQL, collecteurs vers stockage de logs ; accès aux registres et aux poids, ou miroirs disponibles.
 - [ ] PostgreSQL et le Secret de connexion MaaS prêts, gérés selon les pratiques client. Ne pas remplacer leur base par le PostgreSQL de laboratoire du kit.
 - [ ] Classe de stockage et capacités disponibles. Le kit demande un PVC de 5 GiB pour PostgreSQL, un de 5 GiB pour MinIO et un stockage de métriques configuré à 5 GiB ; Loki et d'autres composants créent du stockage supplémentaire. Ces chiffres ne sont pas une estimation totale.
-- [ ] Pour les scripts de laboratoire : une StorageClass par défaut est nécessaire aux demandes sans classe explicite ; `storage_class` dans `config/demo.yaml` configure Loki. Adapter les autres demandes si le client n'a pas de classe par défaut.
+- [ ] Pour les scripts de laboratoire : une StorageClass par défaut est nécessaire au stockage de métriques. `storage_class: auto` sélectionne cette classe pour Loki et les nouveaux PVC PostgreSQL/MinIO ; un nom explicite permet d'en choisir une autre. Le kit conserve le choix par cluster et la classe des PVC existants.
 - [ ] Pour **Usage (logs)** : collecte et stockage opérationnels, attribution à l'utilisateur activée selon leur politique, rétention et plage temporelle adaptées. Un quota visible dans un abonnement ne prouve pas que la collecte fonctionne.
 
 Les phases `platform`, `monitoring` et `usage` modifient des composants partagés. Chez Sopra Steria, l'équipe plateforme prépare l'équivalent avec ses services existants et examine les adaptations. **Ne pas lancer les sept phases globales sans cette revue.** Les manifests MinIO/PostgreSQL du dépôt sont des choix de laboratoire.
@@ -69,7 +71,7 @@ Copier cette liste dans leur espace interne et la compléter. Ne pas mettre les 
 - Quota / fenêtre de limitation / expiration de clé / rétention : **à renseigner**.
 - Réponses des cases support et écarts 3.5.0 à traiter : **à renseigner**.
 
-Les paramètres directement modifiables sont dans [config/demo.yaml](../config/demo.yaml). Certains noms de composants partagés, le témoin et le raccordement externe ont les contraintes précisées ci-dessus ; cette liste n'est pas un fichier automatiquement consommé par les scripts.
+Les paramètres directement modifiables sont dans [config/demo.yaml](../config/demo.yaml), avec une copie par environnement sélectionnable par `DEMO_CONFIG`. Certains noms de composants partagés et le raccordement externe ont les contraintes précisées ci-dessus ; cette liste n'est pas un fichier automatiquement consommé par les scripts.
 
 ## 6. Critères pour annoncer « prêt pour la démo chez Sopra Steria »
 

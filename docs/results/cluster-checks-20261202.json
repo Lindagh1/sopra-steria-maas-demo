@@ -1,0 +1,19 @@
+{
+  "llminferenceservice/sopra-qwen-05b": true,
+  "externalprovider/sopra-llama-provider": true,
+  "externalmodel/sopra-llama-external": true,
+  "maasmodelref/sopra-qwen-05b": true,
+  "maasmodelref/sopra-llama-external": true,
+  "maasauthpolicy/sopra-demo-standard-policy": true,
+  "maassubscription/sopra-demo-standard": true,
+  "aitenant/models-as-a-service": true,
+  "gateway/maas-default-gateway": true,
+  "lokistack/usage": true,
+  "dsci/default-dsci": true,
+  "backend_original_spec_preservee": true,
+  "backend_original_ready": true,
+  "utilisateur_sans_droit_gouvernance": true,
+  "utilisateur_sans_droit_modifier_modele": true,
+  "utilisateur_sans_lecture_secret_provider": true,
+  "lecture_catalogue_projet_consommateur": true
+}

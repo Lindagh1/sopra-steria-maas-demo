@@ -27,7 +27,8 @@ def verify(c):
         ('maassubscription','sopra-demo-standard','models-as-a-service','Ready'),
         ('aitenant','models-as-a-service','ai-tenants','Ready'),
         ('gateway','maas-default-gateway','openshift-ingress','Programmed'),
-        ('lokistack','usage','redhat-ods-monitoring','Ready')]:
+        ('lokistack','usage','redhat-ods-monitoring','Ready'),
+        ('dsci','default-dsci',None,'MonitoringStackAvailable')]:
         results[kind+'/'+name]=c.ready(kind,name,namespace,condition)
     baseline=json.loads((c.state/'baseline.json').read_text())['resources']
     old=baseline.get('/'.join(('inferenceservice',c.config['legacy_namespace'],c.config['legacy_name'])))

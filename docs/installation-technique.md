@@ -11,9 +11,11 @@ Kit de démonstration de 60 minutes, avec un vrai modèle natif CPU et un modèl
 ## Ce que contient le kit
 
 - `scripts/setup.sh` : installation par phases, relançable, sans régénérer les secrets existants.
+- `scripts/preflight.py` : contrôles bloquants en lecture seule, appelés par `setup.sh --check` et avant `--apply`.
 - `scripts/demo.py` : une phase à la fois ; plan par défaut, mutation seulement avec `--apply`.
 - `scripts/identity.py` : comptes de démonstration dans le Keycloak de cette sandbox uniquement ; facultatif pour un autre IdP.
 - `scripts/client.py` : vrais appels OpenAI avec **curl**, depuis un poste utilisateur sans `oc` ni droits administrateur ; test de quota borné.
+- `scripts/prepare_usage.py` : préparation bornée des compteurs, mémorisée par nom de séance et UID de cluster pour éviter un renvoi automatique.
 - `scripts/lifecycle.py` : vérification, export YAML sans Secrets, remise à zéro des accès ou suppression ciblée des ressources de démonstration.
 - `scripts/check_idempotence.py` : répétition des sept phases et comparaison des UID, générations, spécifications et empreintes de secrets.
 - `manifests/` : objets déclaratifs ; `config/demo.yaml` : paramètres ; `config/versions-tested.json` : versions et digests observés.
@@ -39,7 +41,11 @@ oc login --server="$EXPECTED_SERVER"
 
 Utiliser le mécanisme de connexion habituel et garder le kubeconfig hors du dépôt. Ne pas copier de token dans le README ou le terminal partagé. Le script exige que le serveur du kubeconfig corresponde exactement à `EXPECTED_SERVER`. Une configuration sans vérification TLS est refusée sauf exception explicite `ALLOW_INSECURE_SANDBOX=1` ; cette exception concerne l'API de la sandbox, les appels HTTPS des modèles continuent à vérifier leurs certificats.
 
-Adapter `config/demo.yaml` **avant la première application**. Les noms du namespace des modèles, du projet consommateur, du groupe, de l'utilisateur, des deux modèles et du backend KServe sont configurables. `storage_class` configure Loki et doit exister ; les PVC PostgreSQL/MinIO et le stockage de métriques utilisent la classe par défaut si elle n'est pas spécifiée ailleurs. Le backend attendu utilise un Service `<legacy_name>-predictor`, HTTP sans authentification amont supplémentaire, `/v1/chat/completions` et un identifiant OpenAI égal à `legacy_name`. Vérifier ces points sur votre cluster.
+Adapter `config/demo.yaml` **avant la première application**, ou utiliser une copie complète propre à la sandbox avec `export DEMO_CONFIG=/chemin/prive/sandbox-demo.yaml`. Les noms du namespace des modèles, du projet consommateur, du groupe, du consommateur, du témoin (`witness_username`), des deux modèles et du backend KServe sont configurables. `storage_class: auto` sélectionne la classe par défaut ; un nom explicite est également accepté. Ce choix configure Loki et les nouveaux PVC PostgreSQL/MinIO. Les PVC existants conservent leur classe ; le stockage de métriques demande encore une classe par défaut.
+
+Les paramètres sont mémorisés dans `.state/<UID-cluster>/parameters.json` à la première application. Une relance conserve le stockage choisi même si la classe par défaut change. Un changement de noms, de comptes ou de stockage sur le même cluster est refusé et demande une migration explicite ; les quotas restent modifiables. Changer de kubeconfig pour un nouveau cluster crée un état distinct. Conserver `.state/` pour les relances et ne pas le recopier sous l'UID d'un autre cluster.
+
+Le backend attendu utilise un Service `<legacy_name>-predictor`, HTTP sans authentification amont supplémentaire, `/v1/chat/completions` et un identifiant OpenAI égal à `legacy_name`. Vérifier ces points sur votre cluster.
 
 Ce kit instancie **le tenant MaaS par défaut** : `models-as-a-service`, gateway `openshift-ingress/maas-default-gateway`. Ces trois paramètres sont contrôlés et ne sont pas des paramètres multi-tenant génériques. Un second tenant demande sa propre gateway et une adaptation explicite.
 
@@ -49,7 +55,10 @@ Sur une installation de laboratoire correspondant aux prérequis :
 
 ```bash
 ./scripts/setup.sh                 # aperçu, aucune mutation du cluster
-./scripts/setup.sh --apply         # installation et vérification
+./scripts/setup.sh --check         # contrôles bloquants en lecture seule
+./scripts/setup.sh --apply         # contrôles, installation et vérification
+./scripts/setup.sh --apply         # relance avec les mêmes paramètres
+python3 scripts/check_idempotence.py --apply  # preuve avant/après sur installation prête
 ```
 
 Sur une plateforme déjà équipée, **ne pas réinstaller arbitrairement les dépendances partagées**. Vérifier la configuration de la gateway et du tenant avec l'administrateur, puis exécuter les phases `native`, `external` et `governance` utiles. Les scripts refusent d'adopter automatiquement un objet préexistant non géré par le kit. Les namespaces préexistants sont conservés.
@@ -75,7 +84,7 @@ python scripts/identity.py --apply
 
 Les comptes `sopra-demo-user` et `sopra-no-access` reçoivent des mots de passe aléatoires stockés dans `.state/<UID-cluster>/keycloak-users.credentials.json`. Une relance les conserve. Pour Azure AD ou un autre IdP, utiliser les comptes et groupes existants ; **ne pas exécuter ce provisionnement Keycloak**. Le test Azure AD n'a pas été réalisé ici.
 
-Avec un groupe d'entreprise existant, adapter aussi la phase `native` pour conserver sa gestion IAM : elle contient actuellement la création du Group et refuse son adoption automatique. Changer seulement `group` dans les paramètres ne suffit pas. Le nom du témoin dans les manifestes de droits doit également correspondre au compte client. Voir [Accès et identité](prerequis-sopra-steria.md#2-accès-et-identité--responsables-iam-et-plateforme).
+Avec un groupe d'entreprise existant, renseigner `group` et `manage_group: false` : `native` ne réapplique pas sa liste de membres. Le consommateur doit en être membre, le témoin doit en être exclu ; le contrôle préalable le vérifie. `username` et `witness_username` doivent correspondre aux noms vus par OpenShift. Avec `manage_group: true`, le kit gère un groupe dédié et refuse d'adopter un groupe appartenant à un autre outil. Voir [Accès et identité](prerequis-sopra-steria.md#2-accès-et-identité--responsables-iam-et-plateforme).
 
 ## Parcours utilisateur et appels réels
 
@@ -115,6 +124,23 @@ Le fichier [chat-native.json](../examples/chat-native.json) contient `model`, `m
 Dans l'interface : **Observe & monitor → Dashboard → Usage (logs)** montre les tokens, requêtes et requêtes limitées du consommateur. Les limites configurées se trouvent dans **API keys → Subscriptions**. Un total de consommation n'est pas un solde de quota en temps réel.
 
 Révoquer la clé de test dans son menu `⋮ → Revoke`, retaper son nom, constater le rejet de l'ancien appel, puis créer une nouvelle clé. L'installation ne crée ni ne révoque automatiquement les clés des utilisateurs.
+
+## Préparer les compteurs une fois par séance
+
+Depuis le poste de préparation avec `KUBECONFIG`, `EXPECTED_SERVER`, la configuration du cluster et la clé MaaS du consommateur :
+
+```bash
+python3 scripts/prepare_usage.py --session atelier-20261202 --key-file "$MAAS_KEY_FILE"
+python3 scripts/prepare_usage.py --session atelier-20261202 --key-file "$MAAS_KEY_FILE" --apply
+```
+
+La première commande affiche le plan. La seconde envoie une série réelle sur les deux modèles, au maximum **9 appels par modèle**, avec une attente de 65 secondes après le quota. Elle exige le quota du kit **256 tokens / 1m** et vérifie une séquence **200 → 429 → 200** pour chacun. Commencer sans trafic concurrent, après la fin de la fenêtre de quota précédente. Les totaux dépendent des réponses réellement reçues ; le script ne garantit pas les chiffres des anciennes captures.
+
+Les résultats sont privés dans `.state/<UID>/usage-sessions/<séance>.json`. Une relance avec le même nom retourne `UNCHANGED` sans appel HTTP si la séance est complète. Une séance interrompue ou en échec bloque le renvoi automatique, car un appel peut avoir été traité sans que sa réponse ait été enregistrée. Examiner son résultat avant de décider d'une nouvelle série. Une préparation simultanée du même nom est refusée.
+
+Pour une **nouvelle séance voulue**, choisir un nouveau nom. La protection dépend de la conservation de ce dossier local sur le poste de préparation ; elle n'est pas un registre partagé entre plusieurs postes. Supprimer l'état annule cette mémoire. L'installation et son contrôle d'idempotence n'appellent jamais ce script.
+
+Actualiser ensuite **Usage (logs)** comme consommateur et **All usage (logs)** comme admin, période **Last 6 hours**, filtres **All**. Révoquer dans l'UI une clé créée uniquement pour cette préparation après les vérifications.
 
 ## Remettre la démonstration à zéro
 
