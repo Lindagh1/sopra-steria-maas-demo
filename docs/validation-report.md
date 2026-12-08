@@ -1,5 +1,7 @@
 # Résultats de répétition — 30 novembre 2026
 
+**Rapport historique de sandbox203, complété le 2 décembre.** La nouvelle installation sur sandbox182 et sa relance ont été validées le 8 décembre : voir [le rapport actuel](deploiement-sandbox182.md).
+
 Environnement : sandbox203, RHOAI 3.5.4, OpenShift 4.20.46. Les appels utilisent une clé créée dans la console par **sopra-demo-user**, utilisateur non administrateur. Les captures et JSON sont des preuves de cette répétition, pas des sorties simulées.
 
 **Format de présentation actuel :** le [conducteur](conducteur-demo-sandbox203.md) a été réécrit pour utiliser uniquement OpenShift AI et OpenShift, sans terminal. Il montre les ressources et la gestion des clés dans les consoles ; les appels décrits dans ce rapport restent les résultats de la répétition. Aucun nouvel appel n'est implicite lors de la lecture d'un résultat ou de la création d'une clé.
@@ -38,7 +40,7 @@ Les **24 tests locaux** ont réussi avec `python3 -m unittest discover -s tests`
 
 Le mode plan de `prepare_usage.py` a également retrouvé l'URL de cette sandbox sans envoyer d'appel HTTP. **Son mode d'envoi a été testé avec des réponses de test, pas avec une nouvelle série réelle pendant cette vérification.** Les chiffres d'observabilité présentés plus bas proviennent des appels réels effectués plus tôt le même jour. Le contrôle d'idempotence n'a pas généré de consommation.
 
-La configuration par environnement, le stockage automatique puis mémorisé et les comptes personnalisables rendent le kit réutilisable dans le périmètre documenté. **Une installation complète suivie d'une relance sur une seconde sandbox réelle n'a pas été exécutée.** Les tests locaux sur deux identités de cluster ne remplacent pas cette validation. Les prérequis RHOAI/serving/backend restent ceux de [Nouvelle sandbox](nouvelle-sandbox.md).
+La configuration par environnement, le stockage automatique puis mémorisé et les comptes personnalisables rendent le kit réutilisable dans le périmètre documenté. **Au 2 décembre, une installation complète suivie d'une relance sur une seconde sandbox réelle n'avait pas été exécutée.** Cette validation a depuis été [réalisée le 8 décembre](deploiement-sandbox182.md). Les prérequis RHOAI/serving/backend restent ceux de [Nouvelle sandbox](nouvelle-sandbox.md).
 
 ## Lire les preuves
 
@@ -59,4 +61,4 @@ Les **6 tests unitaires initiaux du 30 novembre** portaient sur les garde-fous :
 
 Le reset et la suppression ciblée ont été vérifiés en **dry-run serveur**. L'installation prête n'a pas été détruite pour tester le nettoyage. L'expiration naturelle, Azure AD, deux tenants indépendants, la haute disponibilité, un cluster sans LB externe et RHOAI 3.5.0 n'ont pas été testés. Voir [les limites](known-limitations.md).
 
-L'idempotence prouvée concerne la réapplication sur cette installation, avec les mêmes paramètres. Un déploiement vierge sur un deuxième cluster n'a pas été exécuté ; ses prérequis, opérateurs disponibles, certificats, stockage et backend doivent être contrôlés avant utilisation.
+L'idempotence prouvée dans ce rapport historique concerne la réapplication sur sandbox203, avec les mêmes paramètres. La seconde installation sur sandbox182 est documentée séparément dans [le rapport du 8 décembre](deploiement-sandbox182.md) ; les prérequis, opérateurs disponibles, certificats, stockage et backend doivent être contrôlés avant chaque nouvelle installation.

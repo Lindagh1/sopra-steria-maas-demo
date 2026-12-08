@@ -14,9 +14,10 @@ import yaml
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'scripts'))
 from cluster import Cluster, LABEL, MANAGER, ROOT
-from demo import native
+from demo import native, external, governance
 from preflight import check
 from check_idempotence import fingerprint
+from operator_config import subscription
 
 
 class PortabilityTests(unittest.TestCase):
@@ -132,7 +133,8 @@ class PortabilityTests(unittest.TestCase):
                              (ROOT / 'manifests/00-platform/operators').glob('*subscription.yaml')]
             spec = next(x['spec'] for x in subscriptions if x['spec']['name'] == package)
             return {'items': [{'status': {'catalogSource': spec['source'],
-                    'catalogSourceNamespace': spec['sourceNamespace'], 'channels': [{'name': spec['channel']}]}}]}
+                    'catalogSourceNamespace': spec['sourceNamespace'], 'channels': [{'name': spec['channel'],
+                    'currentCSV': spec['startingCSV']}]}}]}
         c.oc.side_effect = oc
         def get(kind, name=None, ns=None, optional=False):
             if optional:
@@ -175,6 +177,44 @@ class PortabilityTests(unittest.TestCase):
         c.get.return_value = None
         with self.assertRaisesRegex(RuntimeError, 'Objet journalisé absent'):
             fingerprint(c)
+
+    def test_operator_override_is_explicit_and_does_not_change_default_manifest(self):
+        path=ROOT/'manifests/00-platform/operators/rhcl-subscription.yaml'
+        original=path.read_text()
+        c=Mock(config={'operator_csvs':{'rhcl-operator':'rhcl-operator.v1.4.5'}})
+        self.assertEqual(subscription(c,path)['spec']['startingCSV'],'rhcl-operator.v1.4.5')
+        self.assertEqual(subscription(Mock(config={}),path)['spec']['startingCSV'],'rhcl-operator.v1.4.4')
+        self.assertEqual(path.read_text(),original)
+
+    def test_preflight_rejects_unavailable_operator_pin(self):
+        c=self.preflight_cluster()
+        c.config['operator_csvs']={'rhcl-operator':'rhcl-operator.v0.0.0'}
+        with self.assertRaisesRegex(RuntimeError,'CSV épinglé absent'):
+            check(c)
+        c.apply_object.assert_not_called()
+
+    def test_native_first_install_does_not_wait_for_governance(self):
+        c=Mock(config=self.config)
+        c.ready.side_effect=lambda kind,name,ns,condition='Ready': kind=='llminferenceservice' or condition=='RuntimeReady'
+        c.wait.side_effect=lambda description,predicate,*args:self.assertTrue(predicate(),description)
+        native(c)
+
+    def test_external_first_install_does_not_wait_for_governance(self):
+        c=Mock(config=self.config)
+        c.owned_secret.side_effect=lambda name,ns: {'metadata':{'labels':{'inference.llm-d.ai/ipp-managed':'true'}},
+                                                  'data':{'api-key':'dGVzdA=='}} if name=='sopra-llama-provider-key' else None
+        c.get.side_effect=lambda kind,*args: {'spec':{'domain':'apps.test'}} if kind=='ingress.config.openshift.io' else {'spec':{'ports':[{'port':8080}]}}
+        c.ready.side_effect=lambda kind,name,ns,condition='Ready': kind!='maasmodelref' or condition=='RuntimeReady'
+        c.wait.side_effect=lambda description,predicate,*args:self.assertTrue(predicate(),description)
+        external(c)
+
+    def test_governance_waits_for_both_published_models(self):
+        c=Mock(config=self.config)
+        c.wait.side_effect=lambda description,predicate,*args:predicate()
+        governance(c)
+        checks=[call.args for call in c.ready.call_args_list if call.args[0]=='maasmodelref']
+        self.assertEqual(checks,[('maasmodelref',self.config['native_name'],self.config['model_namespace']),
+                                 ('maasmodelref',self.config['external_name'],self.config['model_namespace'])])
 
 
 if __name__ == '__main__':

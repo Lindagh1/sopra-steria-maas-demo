@@ -2,7 +2,9 @@
 
 Cette fiche ne nécessite **aucun terminal**. Garder la fenêtre privée du data scientist et la fenêtre normale de l'admin distinctes. La présentation montre les écrans et les résultats de la répétition ; elle n'envoie pas de nouvelle requête d'inférence.
 
-**Pour avoir des chiffres récents :** l'équipe qui prépare la séance doit effectuer de vrais appels avant la présentation. Le 2 décembre, une nouvelle série a été exécutée avec `sopra-demo-user` sur Qwen et Llama ; voir [la préparation des compteurs](#9-préparer-des-chiffres-récents-avant-la-séance). Une fenêtre « Last 6 hours » ne contient plus les appels du 30 novembre.
+**Sandbox active, 8 décembre :** les appels réels de `sopra-demo-user` totalisent **870 tokens, 11 requêtes et 2 refus par quota** dans Loki. Voir [le rapport sandbox182](deploiement-sandbox182.md). Ces chiffres ont été contrôlés par API ; le rendu du dashboard n'a pas été revérifié visuellement sur cette sandbox. Les captures ci-dessous restent celles des répétitions de sandbox203.
+
+**Pour avoir des chiffres récents :** l'équipe de préparation doit effectuer de vrais appels avant la séance. Suivre [la préparation des compteurs](#9-préparer-des-chiffres-récents-avant-la-séance). Une fenêtre « Last 6 hours » ne conserve pas les appels des répétitions précédentes.
 
 ## 1. Le data scientist voit sa propre consommation
 
@@ -104,7 +106,7 @@ Ne pas présenter les logs d'un pod comme la liste exhaustive des consommations 
 1. **Lire le compte en haut à droite.** L'admin dans sa vue personnelle peut avoir zéro, même si le data scientist a consommé.
 2. **Lire l'onglet.** Choisir Usage (logs) pour le consommateur, All usage (logs) pour l'ensemble des utilisateurs.
 3. **Remettre les filtres sur All**, puis élargir la période et cliquer Refresh.
-4. **Vérifier la date des preuves.** La série récente date du **2 décembre 2026, 09:22–09:24 UTC**, soit **10:22–10:24 à Paris**. La répétition initiale date du **30 novembre 2026**, vers **14:18–14:47 UTC**, soit **15:18–15:47 à Paris**. Last 6 hours ne les couvre plus lors d'une séance ultérieure.
+4. **Vérifier la date et le cluster des preuves.** Sur sandbox182, les appels du **8 décembre** datent d'environ **10:37–10:41 à Paris**. Les captures de sandbox203 proviennent du **2 décembre, 10:22–10:24 à Paris**, et du **30 novembre, 15:18–15:47 à Paris**. Last 6 hours ne les couvre plus lors d'une séance ultérieure ; les données d'une sandbox ne sont pas transférées dans une autre.
 5. Le menu de période propose **Custom Time Range** si l'on veut rechercher cette plage. Une plage correcte ne restaure pas des données déjà sorties de la rétention.
 6. **Rappeler le choix de cette séance :** aucune nouvelle requête n'est envoyée. Créer ou révoquer une clé ne fait pas augmenter les tokens.
 7. Si les données ne sont plus conservées, afficher la capture et le JSON datés. Les présenter comme preuves historiques, pas comme compteurs en direct.

@@ -1,0 +1,15 @@
+{
+  "checked_at": "2026-12-08T09:42:37.083881+00:00",
+  "source": "Loki application API",
+  "includes": "Préparation bornée et inférence après rotation de clé",
+  "summary": {
+    "requests": 11,
+    "successful_requests": 9,
+    "rate_limited_requests": 2,
+    "total_tokens": 870,
+    "users": [
+      "sopra-demo-user"
+    ]
+  },
+  "passed": true
+}

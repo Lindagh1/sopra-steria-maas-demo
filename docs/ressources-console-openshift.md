@@ -1,10 +1,10 @@
 # Retrouver les ressources YAML dans OpenShift
 
-Cette fiche sert pendant la démonstration. **Compte admin, console OpenShift, lecture seule.** Les liens ciblent le cluster de répétition ; si son adresse change, utiliser les mêmes noms dans la recherche.
+Cette fiche sert pendant la démonstration. **Compte admin, console OpenShift, lecture seule.** Les liens ciblent **sandbox182** depuis le 8 décembre 2026. Les captures restent des illustrations de sandbox203 ; si l'adresse du cluster change, utiliser les mêmes noms dans la recherche.
 
 ## Le geste commun, sans commande
 
-1. Ouvrir [la console OpenShift](https://console-openshift-console.apps.ocp.rdbvd.sandbox203.opentlc.com).
+1. Ouvrir [la console OpenShift](https://console-openshift-console.apps.ocp.vlj5h.sandbox182.opentlc.com).
 2. Cliquer **Home → Search**.
 3. En haut, choisir le **Project** indiqué ci-dessous. Au besoin, commencer par **All projects**.
 4. Ouvrir le sélecteur **Resources / Type to filter**, saisir le type exact et le cocher. Décocher le type précédent pour garder une liste simple.
@@ -19,7 +19,7 @@ Cette fiche sert pendant la démonstration. **Compte admin, console OpenShift, l
 
 **Projet :** `sopra-maas-models` · **Type :** `LLMInferenceService` · **Nom :** `sopra-qwen-05b`.
 
-[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.rdbvd.sandbox203.opentlc.com/k8s/ns/sopra-maas-models/serving.kserve.io~v1alpha2~LLMInferenceService/sopra-qwen-05b/yaml)
+[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.vlj5h.sandbox182.opentlc.com/k8s/ns/sopra-maas-models/serving.kserve.io~v1alpha2~LLMInferenceService/sopra-qwen-05b/yaml)
 
 **Montrer :** `spec.model.uri`, `spec.baseRefs[].name: sopra-qwen-05b`, `spec.router.gateway.refs`, puis `Ready = True`.
 
@@ -29,7 +29,7 @@ Cette fiche sert pendant la démonstration. **Compte admin, console OpenShift, l
 
 **Projet :** `sopra-maas-models` · **Type :** `MaaSModelRef` · **Nom :** `sopra-qwen-05b`.
 
-[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.rdbvd.sandbox203.opentlc.com/k8s/ns/sopra-maas-models/maas.opendatahub.io~v1alpha1~MaaSModelRef/sopra-qwen-05b/yaml)
+[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.vlj5h.sandbox182.opentlc.com/k8s/ns/sopra-maas-models/maas.opendatahub.io~v1alpha1~MaaSModelRef/sopra-qwen-05b/yaml)
 
 **Montrer :** `spec.modelRef.kind: LLMInferenceService` et le nom du modèle.
 
@@ -39,7 +39,7 @@ Cette fiche sert pendant la démonstration. **Compte admin, console OpenShift, l
 
 **Projet :** `sopra-maas-models` · **Type :** `ExternalProvider` · **Nom :** `sopra-llama-provider`.
 
-[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.rdbvd.sandbox203.opentlc.com/k8s/ns/sopra-maas-models/inference.opendatahub.io~v1alpha1~ExternalProvider/sopra-llama-provider/yaml)
+[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.vlj5h.sandbox182.opentlc.com/k8s/ns/sopra-maas-models/inference.opendatahub.io~v1alpha1~ExternalProvider/sopra-llama-provider/yaml)
 
 **Montrer :** `spec.endpoint`, `spec.provider`, `spec.auth.secretRef.name`. Ne pas ouvrir le Secret.
 
@@ -49,7 +49,7 @@ Cette fiche sert pendant la démonstration. **Compte admin, console OpenShift, l
 
 **Projet :** `sopra-maas-models` · **Type :** `ExternalModel` · **Nom :** `sopra-llama-external`.
 
-[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.rdbvd.sandbox203.opentlc.com/k8s/ns/sopra-maas-models/inference.opendatahub.io~v1alpha1~ExternalModel/sopra-llama-external/yaml)
+[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.vlj5h.sandbox182.opentlc.com/k8s/ns/sopra-maas-models/inference.opendatahub.io~v1alpha1~ExternalModel/sopra-llama-external/yaml)
 
 **Montrer :** `spec.modelName`, `externalProviderRefs[].ref.name`, `targetModel`, `path` et `apiFormat`.
 
@@ -59,7 +59,7 @@ Cette fiche sert pendant la démonstration. **Compte admin, console OpenShift, l
 
 **Projet :** `sopra-maas-models` · **Type :** `MaaSModelRef` · **Nom :** `sopra-llama-external`.
 
-[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.rdbvd.sandbox203.opentlc.com/k8s/ns/sopra-maas-models/maas.opendatahub.io~v1alpha1~MaaSModelRef/sopra-llama-external/yaml)
+[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.vlj5h.sandbox182.opentlc.com/k8s/ns/sopra-maas-models/maas.opendatahub.io~v1alpha1~MaaSModelRef/sopra-llama-external/yaml)
 
 **Montrer :** `spec.modelRef.kind: ExternalModel` et son nom.
 
@@ -69,7 +69,7 @@ Cette fiche sert pendant la démonstration. **Compte admin, console OpenShift, l
 
 **Projet :** `models-as-a-service` · **Type :** `MaaSAuthPolicy` · **Nom :** `sopra-demo-standard-policy`.
 
-[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.rdbvd.sandbox203.opentlc.com/k8s/ns/models-as-a-service/maas.opendatahub.io~v1alpha1~MaaSAuthPolicy/sopra-demo-standard-policy/yaml)
+[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.vlj5h.sandbox182.opentlc.com/k8s/ns/models-as-a-service/maas.opendatahub.io~v1alpha1~MaaSAuthPolicy/sopra-demo-standard-policy/yaml)
 
 **Montrer :** `spec.subjects.groups` et `spec.modelRefs`.
 
@@ -79,7 +79,7 @@ Cette fiche sert pendant la démonstration. **Compte admin, console OpenShift, l
 
 **Projet :** `models-as-a-service` · **Type :** `MaaSSubscription` · **Nom :** `sopra-demo-standard`.
 
-[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.rdbvd.sandbox203.opentlc.com/k8s/ns/models-as-a-service/maas.opendatahub.io~v1alpha1~MaaSSubscription/sopra-demo-standard/yaml)
+[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.vlj5h.sandbox182.opentlc.com/k8s/ns/models-as-a-service/maas.opendatahub.io~v1alpha1~MaaSSubscription/sopra-demo-standard/yaml)
 
 **Montrer :** `spec.owner.groups`, `spec.modelRefs`, `tokenRateLimits`, `priority` et l’état Active/Ready.
 
@@ -89,7 +89,7 @@ Cette fiche sert pendant la démonstration. **Compte admin, console OpenShift, l
 
 **Projet :** `sopra-maas-models` · **Type :** `TokenRateLimitPolicy` · **Nom :** `maas-trlp-sopra-qwen-05b`.
 
-[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.rdbvd.sandbox203.opentlc.com/k8s/ns/sopra-maas-models/kuadrant.io~v1alpha1~TokenRateLimitPolicy/maas-trlp-sopra-qwen-05b/yaml)
+[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.vlj5h.sandbox182.opentlc.com/k8s/ns/sopra-maas-models/kuadrant.io~v1alpha1~TokenRateLimitPolicy/maas-trlp-sopra-qwen-05b/yaml)
 
 **Montrer :** `spec.targetRef`, puis `status.conditions` : Accepted et Enforced à True.
 
@@ -99,7 +99,7 @@ Cette fiche sert pendant la démonstration. **Compte admin, console OpenShift, l
 
 **Projet :** `kuadrant-system` · **Type :** `Limitador` · **Nom :** `limitador`.
 
-[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.rdbvd.sandbox203.opentlc.com/k8s/ns/kuadrant-system/limitador.kuadrant.io~v1alpha1~Limitador/limitador/yaml)
+[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.vlj5h.sandbox182.opentlc.com/k8s/ns/kuadrant-system/limitador.kuadrant.io~v1alpha1~Limitador/limitador/yaml)
 
 **Montrer :** Le nom et `Ready = True`.
 
@@ -109,7 +109,7 @@ Cette fiche sert pendant la démonstration. **Compte admin, console OpenShift, l
 
 **Projet :** `ai-tenants` · **Type :** `AITenant` · **Nom :** `models-as-a-service`.
 
-[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.rdbvd.sandbox203.opentlc.com/k8s/ns/ai-tenants/maas.opendatahub.io~v1alpha1~AITenant/models-as-a-service/yaml)
+[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.vlj5h.sandbox182.opentlc.com/k8s/ns/ai-tenants/maas.opendatahub.io~v1alpha1~AITenant/models-as-a-service/yaml)
 
 **Montrer :** `status.tenantNamespace` et la référence de gateway dans le statut.
 
@@ -119,7 +119,7 @@ Cette fiche sert pendant la démonstration. **Compte admin, console OpenShift, l
 
 **Projet :** `openshift-ingress` · **Type :** `Gateway` · **Nom :** `maas-default-gateway`.
 
-[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.rdbvd.sandbox203.opentlc.com/k8s/ns/openshift-ingress/gateway.networking.k8s.io~v1~Gateway/maas-default-gateway/yaml)
+[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.vlj5h.sandbox182.opentlc.com/k8s/ns/openshift-ingress/gateway.networking.k8s.io~v1~Gateway/maas-default-gateway/yaml)
 
 **Montrer :** `spec.listeners[].hostname`, le listener HTTPS, `allowedRoutes` et Programmed = True.
 
@@ -129,7 +129,7 @@ Cette fiche sert pendant la démonstration. **Compte admin, console OpenShift, l
 
 **Projet :** `models-as-a-service` · **Type :** `MaasTenantConfig` · **Nom :** `default-tenant`.
 
-[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.rdbvd.sandbox203.opentlc.com/k8s/ns/models-as-a-service/maas.opendatahub.io~v1alpha1~MaasTenantConfig/default-tenant/yaml)
+[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.vlj5h.sandbox182.opentlc.com/k8s/ns/models-as-a-service/maas.opendatahub.io~v1alpha1~MaasTenantConfig/default-tenant/yaml)
 
 **Montrer :** `spec.telemetry.enabled` et `spec.telemetry.metrics.captureUser`.
 
@@ -139,7 +139,7 @@ Cette fiche sert pendant la démonstration. **Compte admin, console OpenShift, l
 
 **Projet :** `redhat-ods-monitoring` · **Type :** `LokiStack` · **Nom :** `usage`.
 
-[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.rdbvd.sandbox203.opentlc.com/k8s/ns/redhat-ods-monitoring/loki.grafana.com~v1~LokiStack/usage/yaml)
+[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.vlj5h.sandbox182.opentlc.com/k8s/ns/redhat-ods-monitoring/loki.grafana.com~v1~LokiStack/usage/yaml)
 
 **Montrer :** La condition Ready. Lire aussi les éventuels avertissements, sans promettre une plateforme sans alerte.
 
@@ -149,7 +149,7 @@ Cette fiche sert pendant la démonstration. **Compte admin, console OpenShift, l
 
 **Projet :** `sopra-maas-models` · **Type :** `LLMInferenceServiceConfig` · **Nom :** `sopra-qwen-05b`.
 
-[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.rdbvd.sandbox203.opentlc.com/k8s/ns/sopra-maas-models/serving.kserve.io~v1alpha2~LLMInferenceServiceConfig/sopra-qwen-05b/yaml)
+[Ouvrir directement le YAML](https://console-openshift-console.apps.ocp.vlj5h.sandbox182.opentlc.com/k8s/ns/sopra-maas-models/serving.kserve.io~v1alpha2~LLMInferenceServiceConfig/sopra-qwen-05b/yaml)
 
 **Montrer :** l'annotation `openshift.io/display-name: Sopra — vLLM CPU`, `opendatahub.io/template-name: sopra-vllm-cpu`, puis l'image CPU et la commande `vllm.entrypoints.openai.api_server` dans `spec.template.containers`.
 

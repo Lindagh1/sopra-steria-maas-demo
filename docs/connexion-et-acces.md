@@ -1,5 +1,7 @@
 # Se connecter et retrouver ses accès, sans terminal
 
+**Ces accès ciblent sandbox182, préparée le 8 décembre 2026.** Utiliser la fiche privée de ce cluster, et non celle de sandbox203.
+
 ## Les trois choses à ne pas confondre
 
 **Ton compte GitHub** ouvre ce dépôt et sa documentation. Il ne connecte pas au cluster.
@@ -17,7 +19,7 @@ Sur le poste Linux de préparation :
 1. Ouvrir le gestionnaire **Fichiers**.
 2. Aller dans **Documents → ChatGPT → Sopra Steria Maas → sopra-steria-maas-demo**.
 3. Appuyer sur **Ctrl + H** pour afficher les dossiers cachés.
-4. Ouvrir **.state**, puis **183f55b7-dc40-4802-9f7a-647257f57ea3**.
+4. Ouvrir **.state**, puis **bda43ef6-c609-4a04-a81f-40811adb2919**.
 5. Ouvrir **ACCES-PRIVES.md** avec l'éditeur de texte.
 6. Copier le mot de passe du compte voulu. Refermer ou masquer la fiche avant de partager l'écran.
 
@@ -28,11 +30,11 @@ Si la fiche n'est pas disponible, les fichiers privés voisins `admin.credential
 ## 2. Ouvrir la session administrateur
 
 1. Ouvrir une **fenêtre normale** de ton navigateur.
-2. Ouvrir [OpenShift AI](https://rh-ai.apps.ocp.rdbvd.sandbox203.opentlc.com).
+2. Ouvrir [OpenShift AI](https://rh-ai.apps.ocp.vlj5h.sandbox182.opentlc.com).
 3. Si une liste de fournisseurs est présentée, choisir **rhbk**.
 4. Dans le formulaire de connexion, saisir **admin** et le mot de passe de la section **Administrateur** de la fiche privée, puis valider la connexion.
 5. Vérifier le menu utilisateur **en haut à droite**. Il doit correspondre à l'administrateur.
-6. Dans un deuxième onglet de cette même fenêtre, ouvrir [la console OpenShift](https://console-openshift-console.apps.ocp.rdbvd.sandbox203.opentlc.com). La session SSO peut être réutilisée ; si un formulaire revient, utiliser le même compte admin.
+6. Dans un deuxième onglet de cette même fenêtre, ouvrir [la console OpenShift](https://console-openshift-console.apps.ocp.vlj5h.sandbox182.opentlc.com). La session SSO peut être réutilisée ; si un formulaire revient, utiliser le même compte admin.
 
 Dans OpenShift, utiliser la vue **Administrator** si un sélecteur de perspective est présent. Le menu **Home → Search** permet de retrouver les ressources YAML.
 
@@ -44,7 +46,7 @@ Dans OpenShift, utiliser la vue **Administrator** si un sélecteur de perspectiv
 
 1. Garder la fenêtre normale admin ouverte.
 2. Ouvrir **une fenêtre de navigation privée** : dans Chrome/Edge, menu **⋮ → Nouvelle fenêtre de navigation privée / InPrivate** ; dans Firefox, menu **☰ → Nouvelle fenêtre privée**.
-3. Dans cette fenêtre privée, ouvrir [OpenShift AI](https://rh-ai.apps.ocp.rdbvd.sandbox203.opentlc.com).
+3. Dans cette fenêtre privée, ouvrir [OpenShift AI](https://rh-ai.apps.ocp.vlj5h.sandbox182.opentlc.com).
 4. Choisir **rhbk** si demandé.
 5. Saisir **sopra-demo-user** et le mot de passe de la section **Data scientist / consommateur** de la fiche privée.
 6. Valider, puis vérifier **sopra-demo-user** en haut à droite. Si tu vois admin, arrêter la présentation de ce parcours et corriger la session.
@@ -70,7 +72,9 @@ Le catalogue doit être vide ; **Gen AI studio → API keys → Create API key**
 
 ## 5. Retrouver une clé API MaaS
 
-Dans la session **sopra-demo-user** : **Gen AI studio → API keys → Create API key**. Choisir un nom de séance, l'abonnement **sopra-demo-standard** et une date d'expiration adaptée. La valeur de la clé se récupère **au moment de sa création**, avec le bouton de copie. Ne pas projeter sa valeur.
+La clé **sopra-atelier-20261208** a été créée et testée sur sandbox182 ; elle expire le **15 décembre 2026**. Son fichier privé est indiqué dans **ACCES-PRIVES.md**. La clé de validation initiale a été révoquée.
+
+Pour une autre clé, dans la session **sopra-demo-user** : **Gen AI studio → API keys → Create API key**. Choisir un nom de séance, l'abonnement **sopra-demo-standard** et une date d'expiration adaptée. La valeur se récupère **au moment de sa création**, avec le bouton de copie. Ne pas projeter sa valeur.
 
 Le tableau des clés permet ensuite d'en voir les métadonnées et de la révoquer. Si la valeur a été perdue, créer une nouvelle clé puis révoquer l'ancienne. Les anciennes clés de répétition expiraient le **1 décembre 2026** : ne pas les reprendre pour une séance ultérieure.
 

@@ -10,13 +10,14 @@ from string import Template
 
 import yaml
 from cluster import Cluster, ROOT
+from operator_config import subscription
 
 
 def operators(c):
     c.snapshot()
     subscriptions=[]
     for p in sorted((ROOT/'manifests/00-platform/operators').glob('*subscription.yaml')):
-        obj=yaml.safe_load(p.read_text()); package=obj['spec']['name']; channel=obj['spec']['channel']
+        obj=subscription(c,p); package=obj['spec']['name']; channel=obj['spec']['channel']
         candidates=c.oc('get','packagemanifest','-n','openshift-marketplace','--field-selector','metadata.name='+package,'-o','json',json_output=True)['items']
         catalogs=[x for x in candidates if x['status'].get('catalogSource')==obj['spec']['source'] and x['status'].get('catalogSourceNamespace')==obj['spec']['sourceNamespace']]
         if len(catalogs)!=1:
@@ -119,7 +120,8 @@ def native(c):
         if path == 'manifests/02-model/cpu-runtime-config.yaml':
             c.apply_object(native_runtime_config())
     c.wait('Modèle natif CPU',lambda:c.ready('llminferenceservice',c.config['native_name'],c.config['model_namespace']),1200)
-    c.wait('Publication MaaS native',lambda:c.ready('maasmodelref',c.config['native_name'],c.config['model_namespace']))
+    # Ready also needs governance pairing, which is created in the last phase.
+    c.wait('Backend MaaS natif',lambda:c.ready('maasmodelref',c.config['native_name'],c.config['model_namespace'],'RuntimeReady'))
 
 
 def external(c):
@@ -159,7 +161,8 @@ def external(c):
     for kind in ('model','maasmodelref'):c.file('manifests/02-external/'+kind+'.yaml')
     for kind,name in [('externalprovider','sopra-llama-provider'),('externalmodel',c.config['external_name']),
                       ('maasmodelref',c.config['external_name'])]:
-        c.wait('Publication '+kind,lambda kind=kind,name=name:c.ready(kind,name,ns))
+        condition='RuntimeReady' if kind=='maasmodelref' else 'Ready'
+        c.wait('Backend '+kind,lambda kind=kind,name=name,condition=condition:c.ready(kind,name,ns,condition))
 
 
 def usage(c):
@@ -193,6 +196,8 @@ def governance(c):
         c.apply_object(obj)
     for kind,name in [('maasauthpolicy','sopra-demo-standard-policy'),('maassubscription','sopra-demo-standard')]:
         c.wait(name,lambda kind=kind,name=name:c.ready(kind,name,'models-as-a-service'))
+    for name in (c.config['native_name'],c.config['external_name']):
+        c.wait('Publication MaaS '+name,lambda name=name:c.ready('maasmodelref',name,c.config['model_namespace']))
 
 
 def main():

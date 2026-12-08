@@ -1,12 +1,12 @@
 # Installation et maintenance — équipe plateforme
 
-Cette annexe utilise des commandes et s’adresse à l’équipe qui prépare le cluster. Le présentateur suit [le conducteur sans terminal](conducteur-demo-sandbox203.md).
+Cette annexe utilise des commandes et s’adresse à l’équipe qui prépare le cluster. Le présentateur suit [le conducteur sans terminal](conducteur-demo-sandbox182.md).
 
-**Avant une réinstallation :** lire [Nouvelle sandbox](nouvelle-sandbox.md). Pour le cluster client, remplir [la fiche de prérequis Sopra Steria](prerequis-sopra-steria.md). Le kit suppose RHOAI, le serving et le backend externe déjà présents ; il ne les installe pas sur un cluster vierge. Une seconde installation complète n'a pas encore été validée.
+**Avant une réinstallation :** lire [Nouvelle sandbox](nouvelle-sandbox.md). Pour le cluster client, remplir [la fiche de prérequis Sopra Steria](prerequis-sopra-steria.md). Le kit suppose RHOAI, le serving et le backend externe déjà présents ; il ne les installe pas sur un cluster vierge. L'installation et la relance sur [sandbox182 ont été validées le 8 décembre](deploiement-sandbox182.md).
 
 Kit de démonstration de 60 minutes, avec un vrai modèle natif CPU et un modèle KServe existant publié comme modèle externe. Testé le **30 novembre 2026 sur RHOAI 3.5.4 / OpenShift 4.20.46**. Les procédures couvrent les objectifs 1 et 3 : architecture et gouvernance, puis parcours complet d'un consommateur non administrateur.
 
-**Commencer par [le conducteur pas à pas](conducteur-demo-sandbox203.md)** : qui se connecte, où cliquer, quoi saisir, quoi dire et quelle preuve montrer. Consulter aussi [les YAML expliqués](yaml-explained.md), [les résultats de répétition](validation-report.md) et [les limites constatées](known-limitations.md).
+**Commencer par [le conducteur pas à pas](conducteur-demo-sandbox182.md)** : qui se connecte, où cliquer, quoi saisir, quoi dire et quelle preuve montrer. Consulter aussi [les YAML expliqués](yaml-explained.md), [les résultats de répétition](validation-report.md) et [les limites constatées](known-limitations.md).
 
 ## Ce que contient le kit
 
@@ -24,7 +24,7 @@ Kit de démonstration de 60 minutes, avec un vrai modèle natif CPU et un modèl
 
 Les modèles sont Qwen2.5-0.5B-Instruct avec de vrais poids et le Llama 3.2 3B déjà présent. Aucun simulateur d'inférence n'est utilisé. Le Llama original est conservé avec sa spécification initiale.
 
-Environnement de répétition : [dashboard RHOAI](https://rh-ai.apps.ocp.rdbvd.sandbox203.opentlc.com), [console OpenShift](https://console-openshift-console.apps.ocp.rdbvd.sandbox203.opentlc.com), endpoint MaaS `https://maas.apps.ocp.rdbvd.sandbox203.opentlc.com`. Le kit découvre le domaine ingress pour construire ses Routes sur le cluster cible. Les liens des consoles, les liens YAML et les accès du conducteur doivent être adaptés séparément ; ils ne sont pas réécrits automatiquement.
+Environnement de répétition : [dashboard RHOAI](https://rh-ai.apps.ocp.vlj5h.sandbox182.opentlc.com), [console OpenShift](https://console-openshift-console.apps.ocp.vlj5h.sandbox182.opentlc.com), endpoint MaaS `https://maas.apps.ocp.vlj5h.sandbox182.opentlc.com`. Le kit découvre le domaine ingress pour construire ses Routes sur le cluster cible. Les liens des consoles, les liens YAML et les accès du conducteur doivent être adaptés séparément ; ils ne sont pas réécrits automatiquement.
 
 ## Préparer l'environnement
 
@@ -74,6 +74,8 @@ python scripts/lifecycle.py verify
 ```
 
 Les mises à jour utilisent l'application côté serveur, sans forcer les conflits. Les patches DSC/DSCI/dashboard ne concernent que les champs nécessaires à MaaS et à son observabilité. Les opérateurs sont épinglés avec approbation manuelle du plan attendu. Si ces versions ont disparu du catalogue, adapter et revalider les versions au lieu d'effectuer une mise à niveau implicite.
+
+Une configuration de cluster peut préciser `operator_csvs`, une association entre le nom de package et un CSV exact. Par exemple, la sandbox182 fournit déjà Authorino 1.4.5 : `operator_csvs: {rhcl-operator: rhcl-operator.v1.4.5}` permet d'utiliser RHCL 1.4.5, disponible dans le canal `stable-1.4`, au lieu du pin historique 1.4.4 incompatible avec ce prérequis. Le choix reste explicite et est mémorisé par cluster ; les pins des autres environnements sont conservés. Le contrôle préalable vérifie la présence du CSV dans le canal, mais la résolution complète des dépendances reste effectuée par OLM pendant l'installation.
 
 Pour la sandbox Keycloak/rhbk :
 

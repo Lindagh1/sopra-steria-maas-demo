@@ -1,5 +1,7 @@
 # Résultats déjà obtenus — support à montrer sans terminal
 
+**Pour la sandbox active :** utiliser [les résultats du 8 décembre sur sandbox182](deploiement-sandbox182.md#ce-qui-a-été-vérifié), notamment les [réponses des deux modèles et les quotas](results/sandbox182-usage-20261208.json), la [révocation et la nouvelle clé](results/sandbox182-access-and-rotation-20261208.json) et les [870 tokens confirmés dans Loki](results/sandbox182-usage-final-20261208.json). La suite de cette fiche conserve les preuves historiques de sandbox203.
+
 **Répétition du 30 novembre 2026, sur RHOAI 3.5.4.** Les appels ci-dessous ont été exécutés avec une clé MaaS du compte non administrateur `sopra-demo-user`. Pendant la présentation à deux consoles, cette fiche montre ces résultats historiques ; elle ne déclenche aucun appel.
 
 ## 1. Le modèle natif a répondu

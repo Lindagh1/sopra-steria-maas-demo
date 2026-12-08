@@ -1,0 +1,80 @@
+{
+  "user_catalog_models": 2,
+  "witness_catalog_models": 0,
+  "witness_key_denied": {
+    "at": "2026-12-08T09:37:36.143422+00:00",
+    "http_status": 400,
+    "response": {
+      "code": "invalid_subscription",
+      "error": "Unable to resolve a subscription for this API key"
+    }
+  },
+  "revocation": {
+    "at": "2026-12-08T09:41:10.965871+00:00",
+    "http_status": 200,
+    "response": {
+      "id": "3c2ef76d-aa45-4553-b3eb-e8ac00f50d96",
+      "name": "validation-20261208",
+      "username": "sopra-demo-user",
+      "subscription": "sopra-demo-standard",
+      "tenant": "models-as-a-service",
+      "creationDate": "2026-12-08T09:37:35Z",
+      "expirationDate": "2026-12-08T17:37:35Z",
+      "status": "revoked",
+      "lastUsedAt": "2026-12-08T09:40:07Z",
+      "ephemeral": false
+    }
+  },
+  "revoked_key_request": {
+    "at": "2026-12-08T09:41:11.284419+00:00",
+    "http_status": 403,
+    "model": null,
+    "headers": {},
+    "response": ""
+  },
+  "replacement_key_request": {
+    "at": "2026-12-08T09:41:12.556136+00:00",
+    "http_status": 200,
+    "model": "publishers/sopra-maas-models/models/sopra-qwen-05b",
+    "headers": {},
+    "response": {
+      "id": "chatcmpl-22e1c2b3-c0a9-49e0-bbc4-d4bc0e329b72",
+      "object": "chat.completion",
+      "created": 1796722871,
+      "model": "sopra-qwen-05b",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "Hello! How can I assist you today?",
+            "refusal": null,
+            "annotations": null,
+            "audio": null,
+            "function_call": null,
+            "reasoning": null
+          },
+          "logprobs": null,
+          "finish_reason": "stop",
+          "stop_reason": null,
+          "token_ids": null,
+          "routed_experts": null
+        }
+      ],
+      "service_tier": null,
+      "system_fingerprint": "vllm-0.24.0+rhaiv.9-d93f0799",
+      "usage": {
+        "prompt_tokens": 36,
+        "total_tokens": 46,
+        "completion_tokens": 10,
+        "prompt_tokens_details": null
+      },
+      "prompt_logprobs": null,
+      "prompt_token_ids": null,
+      "prompt_text": null,
+      "kv_transfer_params": null
+    }
+  },
+  "replacement_key_expires_at": "2026-12-15T09:41:11Z",
+  "passed": true
+}

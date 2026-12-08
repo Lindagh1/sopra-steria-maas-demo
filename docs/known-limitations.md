@@ -26,7 +26,7 @@ Sources à rapprocher : [guide compagnon épinglé](https://github.com/rh-aiserv
 - **Secret provider :** le label `inference.llm-d.ai/ipp-managed: "true"` était nécessaire. Son absence produisait une erreur 500 de credential malgré des ressources Ready.
 - **Quota :** 429 puis retour à 200 ont été observés. Aucun Retry-After ou RateLimit-* reçu ; pas de solde de tokens restants garanti dans l'UI. La comptabilisation peut dépasser légèrement la limite avant le refus suivant.
 - **Révocation :** ancienne clé rejetée en HTTP 403, corps vide ; nouvelle clé acceptée en 200. Ne pas promettre un code 401 ou un message JSON plus précis.
-- **Expiration :** date et scope ont été choisis et vérifiés dans l'UI ; l'expiration naturelle n'a pas été attendue. La clé de répétition datée du 1 décembre 2026 doit être remplacée pour une séance ultérieure.
+- **Expiration :** date et scope ont été choisis et vérifiés dans l'UI sur sandbox203 ; l'expiration naturelle n'a pas été attendue. Sur sandbox182, la clé créée et testée par API le 8 décembre expire le **15 décembre 2026** ; la remplacer pour une séance après cette date.
 
 ## Gouvernance et isolation
 
@@ -38,7 +38,7 @@ La connexion testée utilise OpenShift OAuth avec Keycloak/rhbk. La fédération
 
 ## Ressources du laboratoire et nettoyage
 
-**Réutilisation sur un autre cluster :** le kit n'installe pas OpenShift, RHOAI, le fournisseur d'identité ni le backend KServe externe. Sa relance a été vérifiée sur l'installation de répétition ; une seconde installation complète reste à valider. Les conditions exactes sont dans [Nouvelle sandbox](nouvelle-sandbox.md) et [Prérequis Sopra Steria](prerequis-sopra-steria.md), avec les contraintes de stockage, de groupes existants et de raccordement externe. Les liens du conducteur restent spécifiques à sandbox203.
+**Réutilisation sur un autre cluster :** le kit n'installe pas OpenShift, RHOAI, le fournisseur d'identité ni le backend KServe externe. Une seconde installation de la démo et sa relance ont été [validées sur sandbox182 le 8 décembre](deploiement-sandbox182.md), avec un pin RHCL adapté à Authorino 1.4.5 et une correction de l'ordre des attentes. Les conditions exactes restent dans [Nouvelle sandbox](nouvelle-sandbox.md) et [Prérequis Sopra Steria](prerequis-sopra-steria.md). Le conducteur actif cible sandbox182, ses captures illustratives restent celles de sandbox203.
 
 **État local et préparation des compteurs :** conserver `.state/<UID-cluster>/` sur le poste de préparation. Ce dossier garde le journal, le choix de stockage et les noms de séances déjà préparées. `prepare_usage.py` refuse de renvoyer automatiquement une série interrompue ; une réponse perdue ne permet pas de savoir si l'inférence a été comptabilisée. Sa protection ne couvre pas plusieurs postes qui ne partagent pas cet état, ni sa suppression. Une installation reste séquentielle : ne pas lancer deux installations concurrentes sur le même cluster.
 

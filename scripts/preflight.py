@@ -3,6 +3,7 @@
 import sys
 import yaml
 from cluster import Cluster, ROOT, LABEL, MANAGER
+from operator_config import subscription
 
 
 def check(c):
@@ -62,14 +63,22 @@ def check(c):
         run('groupe IAM existant et membres du scénario', iam_group)
 
     for path in sorted((ROOT/'manifests/00-platform/operators').glob('*subscription.yaml')):
-        sub=yaml.safe_load(path.read_text())
+        sub=subscription(c,path)
         def catalog(sub=sub):
             spec=sub['spec']
             items=c.oc('get','packagemanifest','-n','openshift-marketplace','--field-selector',
                        'metadata.name='+spec['name'],'-o','json',json_output=True)['items']
             matches=[x for x in items if x['status'].get('catalogSource')==spec['source'] and
                      x['status'].get('catalogSourceNamespace')==spec['sourceNamespace']]
-            return len(matches)==1 and any(x['name']==spec['channel'] for x in matches[0]['status']['channels'])
+            if len(matches)!=1:
+                return False
+            channel=next((x for x in matches[0]['status']['channels'] if x['name']==spec['channel']),None)
+            if channel is None:
+                return False
+            available={x['name'] for x in channel.get('entries',[])} | {channel.get('currentCSV')}
+            if spec['startingCSV'] not in available:
+                raise RuntimeError('CSV épinglé absent du canal : '+spec['startingCSV'])
+            return True
         run('catalogue/canal '+sub['spec']['name'], catalog)
 
     # Catch known ownership collisions before creating any of the seven phases.

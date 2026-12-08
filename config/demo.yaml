@@ -17,3 +17,8 @@ token_window: 1m
 
 # auto : découvrir la classe par défaut puis la conserver pour ce cluster.
 storage_class: auto
+
+# Facultatif, dans la configuration propre au cluster : CSV choisi explicitement
+# pour tenir compte des dépendances déjà installées. Exemple sandbox182 :
+# operator_csvs:
+#   rhcl-operator: rhcl-operator.v1.4.5

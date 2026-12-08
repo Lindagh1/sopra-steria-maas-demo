@@ -1,0 +1,20 @@
+# Configuration non sensible utilisée pour sandbox182 le 8 décembre 2026.
+# Le kubeconfig et les secrets restent hors Git.
+model_namespace: sopra-maas-models
+consumer_namespace: sopra-maas-consumer
+group: sopra-demo-users
+username: sopra-demo-user
+witness_username: sopra-no-access
+manage_group: true
+tenant_namespace: models-as-a-service
+native_name: sopra-qwen-05b
+external_name: sopra-llama-external
+legacy_namespace: my-first-model
+legacy_name: llama-32-3b-instruct
+gateway_name: maas-default-gateway
+gateway_namespace: openshift-ingress
+token_limit: 256
+token_window: 1m
+storage_class: auto
+operator_csvs:
+  rhcl-operator: rhcl-operator.v1.4.5

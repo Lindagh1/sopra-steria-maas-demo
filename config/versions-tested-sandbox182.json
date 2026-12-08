@@ -1,0 +1,56 @@
+{
+  "validated_on": "2026-12-08",
+  "sandbox": "sandbox182",
+  "openshift": "4.20.46",
+  "operators": [
+    {
+      "namespace": "openshift-cluster-observability-operator",
+      "csv": "cluster-observability-operator.v1.5.5",
+      "version": "1.5.5",
+      "phase": "Succeeded"
+    },
+    {
+      "namespace": "openshift-opentelemetry-operator",
+      "csv": "opentelemetry-operator.v0.158.0-202611240509",
+      "version": "0.158.0-202611240509",
+      "phase": "Succeeded"
+    },
+    {
+      "namespace": "openshift-operators-redhat",
+      "csv": "loki-operator.v6.6.2",
+      "version": "6.6.2",
+      "phase": "Succeeded"
+    },
+    {
+      "namespace": "openshift-operators",
+      "csv": "authorino-operator.v1.4.5",
+      "version": "1.4.5",
+      "phase": "Succeeded"
+    },
+    {
+      "namespace": "openshift-operators",
+      "csv": "dns-operator.v1.4.4",
+      "version": "1.4.4",
+      "phase": "Succeeded"
+    },
+    {
+      "namespace": "openshift-operators",
+      "csv": "limitador-operator.v1.4.4",
+      "version": "1.4.4",
+      "phase": "Succeeded"
+    },
+    {
+      "namespace": "openshift-operators",
+      "csv": "rhcl-operator.v1.4.5",
+      "version": "1.4.5",
+      "phase": "Succeeded"
+    },
+    {
+      "namespace": "redhat-ods-operator",
+      "csv": "rhods-operator.3.5.4",
+      "version": "3.5.4",
+      "phase": "Succeeded"
+    }
+  ],
+  "configuration": "config/sandbox182.yaml"
+}

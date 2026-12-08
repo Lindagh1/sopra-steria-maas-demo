@@ -59,6 +59,11 @@ class Cluster:
                 raise RuntimeError('Identité manquante : '+key)
         if self.config['username'] == self.config['witness_username']:
             raise RuntimeError('Le consommateur et le témoin doivent être deux comptes distincts.')
+        pins=self.config.get('operator_csvs',{})
+        packages={'rhcl-operator','loki-operator','opentelemetry-product','cluster-observability-operator'}
+        if not isinstance(pins,dict) or any(k not in packages or not isinstance(v,str) or
+                not re.fullmatch(r'[a-z0-9][a-z0-9.-]+',v) for k,v in pins.items()):
+            raise RuntimeError('operator_csvs doit associer un opérateur du kit à un nom de CSV explicite.')
         self.resolve_parameters()
 
     def resolve_parameters(self):

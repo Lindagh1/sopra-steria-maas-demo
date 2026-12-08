@@ -1,0 +1,39 @@
+{
+  "checked_at": "2026-12-08T09:40:37.641501+00:00",
+  "source": "Loki application API, subscription sopra-demo-standard",
+  "session": "sandbox182-20261208",
+  "passed": true,
+  "summary": {
+    "requests": 10,
+    "successful_requests": 8,
+    "rate_limited_requests": 2,
+    "total_tokens": 824,
+    "by_model": {
+      "llama-32-3b-instruct": {
+        "requests": 4,
+        "tokens": 424
+      },
+      "publishers/sopra-maas-models/models/sopra-qwen-05b": {
+        "requests": 1,
+        "tokens": 0
+      },
+      "sopra-llama-external": {
+        "requests": 1,
+        "tokens": 0
+      },
+      "sopra-qwen-05b": {
+        "requests": 4,
+        "tokens": 400
+      }
+    },
+    "users": [
+      "sopra-demo-user"
+    ]
+  },
+  "expected_from_responses": {
+    "requests": 10,
+    "successful_requests": 8,
+    "rate_limited_requests": 2,
+    "response_total_tokens": 824
+  }
+}

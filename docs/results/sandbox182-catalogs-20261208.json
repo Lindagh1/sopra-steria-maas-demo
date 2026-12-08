@@ -1,0 +1,54 @@
+{
+  "sopra-demo-user": {
+    "at": "2026-12-08T09:37:01.868386+00:00",
+    "http_status": 200,
+    "response": {
+      "data": [
+        {
+          "id": "publishers/sopra-maas-models/models/sopra-qwen-05b",
+          "created": 1796722218,
+          "object": "model",
+          "owned_by": "sopra-maas-models/sopra-qwen-05b",
+          "kind": "LLMInferenceService",
+          "url": "https://maas.apps.ocp.vlj5h.sandbox182.opentlc.com/",
+          "ready": true,
+          "modelDetails": {
+            "displayName": "Sopra — Qwen 0.5B natif CPU"
+          },
+          "subscriptions": [
+            {
+              "name": "sopra-demo-standard",
+              "displayName": "sopra-demo-standard",
+              "description": "Atelier Sopra : deux modèles, 256 tokens par minute et par modèle."
+            }
+          ]
+        },
+        {
+          "id": "sopra-llama-external",
+          "created": 1796722469,
+          "object": "model",
+          "owned_by": "sopra-maas-models/sopra-llama-external",
+          "kind": "ExternalModel",
+          "url": "https://maas.apps.ocp.vlj5h.sandbox182.opentlc.com",
+          "ready": true,
+          "subscriptions": [
+            {
+              "name": "sopra-demo-standard",
+              "displayName": "sopra-demo-standard",
+              "description": "Atelier Sopra : deux modèles, 256 tokens par minute et par modèle."
+            }
+          ]
+        }
+      ],
+      "object": "list"
+    }
+  },
+  "sopra-no-access": {
+    "at": "2026-12-08T09:37:02.164529+00:00",
+    "http_status": 200,
+    "response": {
+      "data": [],
+      "object": "list"
+    }
+  }
+}

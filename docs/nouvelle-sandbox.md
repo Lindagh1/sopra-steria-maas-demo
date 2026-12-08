@@ -1,6 +1,6 @@
 # Rejouer la démo sur une nouvelle sandbox
 
-**Une nouvelle sandbox ne suffit pas à elle seule.** Le kit est réutilisable sur un environnement préparé comme ci-dessous. Il n'installe pas OpenShift, RHOAI, le fournisseur d'identité ni le modèle KServe utilisé comme backend externe. Une installation complète sur un deuxième cluster n'a pas encore été testée.
+**Une nouvelle sandbox ne suffit pas à elle seule.** Le kit est réutilisable sur un environnement préparé comme ci-dessous. Il n'installe pas OpenShift, RHOAI, le fournisseur d'identité ni le modèle KServe utilisé comme backend externe. L'installation de la démo et sa relance sur une seconde sandbox préparée ont été [vérifiées sur sandbox182 le 8 décembre 2026](deploiement-sandbox182.md), après adaptation de la version RHCL et de l'ordre des attentes.
 
 - **Sandbox OpenShift seule :** préparer d'abord RHOAI, le serving, les accès et le backend externe.
 - **Sandbox RHOAI avec un modèle KServe prêt :** c'est le cas prévu par le kit, sous réserve de vérifier les versions, les ressources et les paramètres.
@@ -20,7 +20,7 @@ Ces contrôles sont réalisés par l'équipe plateforme avant la séance.
 - [ ] `DataScienceCluster/default-dsc`, `DSCInitialization/default-dsci` et `redhat-ods-applications/OdhDashboardConfig/odh-dashboard-config` existent. Ces noms sont utilisés directement par les scripts ; des noms différents demandent une adaptation.
 - [ ] Le serving fournit **LLMInferenceService**, ses configurations et ses contrôleurs. L'infrastructure **Gateway API/OpenShift Gateway Controller** est disponible. Créer une GatewayClass ne suffit pas à installer son contrôleur.
 - [ ] Le monitoring RHOAI reste en gestion `Managed` dans DSCI ; les phases `operators` et `monitoring` préparent COO et la pile RHOAI. Le kit vérifie ensuite `MonitoringStackAvailable`. La pile OpenShift User Workload Monitoring est distincte et n'est pas exigée par ce parcours RHOAI 3.5 ; voir [la précision de version](prerequis-sopra-steria.md#1-plateforme-et-version--responsable-plateforme). Vérifier aussi les composants du catalogue et le parcours **Gen AI studio** avec un compte non administrateur.
-- [ ] Les catalogues offrent les bundles épinglés dans `manifests/00-platform/operators/`, ou des versions de remplacement ont été choisies et revalidées. Le kit ne choisit pas silencieusement une nouvelle version.
+- [ ] Les catalogues offrent les bundles épinglés dans `manifests/00-platform/operators/`, compatibles avec les dépendances déjà installées. Une sélection par cluster peut être indiquée dans `operator_csvs` avant l'installation ; voir [l'exemple RHCL/Authorino](installation-technique.md#installer-puis-rejouer). Le kit ne choisit pas silencieusement une nouvelle version.
 - [ ] Accès aux images **registry.redhat.io**, **quay.io/rh-aiservices-bu**, aux poids Hugging Face et à leurs redirections. En environnement déconnecté, préparer les miroirs et adapter les URI/images.
 - [ ] Capacité disponible sur un nœud compatible avec l'image CPU : Qwen demande **2 CPU / 6 GiB**, avec limites à **4 CPU / 12 GiB**. Prévoir en plus les opérateurs, la gateway, la base, l'observabilité et le modèle externe ; ces chiffres ne représentent pas la capacité totale du cluster.
 - [ ] Une StorageClass dynamique **par défaut** fonctionne pour le stockage de métriques. `storage_class: auto` sélectionne cette classe pour Loki et les nouveaux PVC PostgreSQL/MinIO ; un nom explicite permet d'en choisir une autre. Le kit conserve le choix enregistré pour ce cluster et la classe des PVC existants.
@@ -57,7 +57,7 @@ Les sept phases préparent les dépendances RHCL/observabilité, la gateway, Pos
 
 Le domaine ingress des Routes et, par défaut, le stockage sont découverts automatiquement. Les noms des composants partagés restent imposés ; les comptes sont paramétrables, les liens du conducteur restent à adapter.
 
-Lancer `./scripts/setup.sh --check` : ce contrôle bloquant en lecture seule vérifie la cible, les droits de préparation, les objets RHOAI attendus, les API de serving/gateway, le stockage, la gestion du monitoring RHOAI, le backend prêt, les canaux des catalogues et les collisions de propriété connues. Il ne prouve pas l'accès aux images, la capacité disponible, la résolution DNS/TLS externe ni la présence de chaque ancien bundle épinglé. L'[inventaire technique détaillé](../scripts/preflight.sh) reste disponible pour le diagnostic.
+Lancer `./scripts/setup.sh --check` : ce contrôle bloquant en lecture seule vérifie la cible, les droits de préparation, les objets RHOAI attendus, les API de serving/gateway, le stockage, la gestion du monitoring RHOAI, le backend prêt, les CSV épinglés dans leurs canaux et les collisions de propriété connues. Il ne prouve pas l'accès aux images, la capacité disponible, la résolution DNS/TLS externe ni la compatibilité complète des dépendances OLM. L'[inventaire technique détaillé](../scripts/preflight.sh) reste disponible pour le diagnostic.
 
 Les scripts refusent d'adopter un objet préexistant qu'ils ne gèrent pas. Avec `manage_group: false`, le groupe IAM est seulement référencé. Sur une plateforme déjà équipée, sélectionner et adapter les phases utiles avec son responsable.
 
@@ -77,6 +77,6 @@ Obtenir sur **ce nouveau cluster**, avant la séance :
 
 `lifecycle.py verify` couvre des états et droits cluster ; il ne remplace pas les appels ni le parcours navigateur. `check_idempotence.py` réapplique les sept phases : le réserver à un laboratoire entièrement géré par le kit. Les preuves existantes sont décrites dans [le rapport](validation-report.md).
 
-Préparer une copie locale du conducteur avec les deux URL de consoles, les liens YAML, les projets, les modèles, le fournisseur de connexion et les comptes correspondants. Les liens et captures du dépôt sont ceux de **sandbox203** : ils ne sont pas réécrits automatiquement.
+Préparer une copie du conducteur avec les deux URL de consoles, les liens YAML, les projets, les modèles, le fournisseur de connexion et les comptes correspondants. Le [conducteur actif](conducteur-demo-sandbox182.md) et les fiches de connexion/YAML ciblent **sandbox182**. Le conducteur sandbox203 et ses captures restent historiques. Les scripts ne réécrivent pas automatiquement ces documents pour le prochain cluster.
 
 La répétition technique peut utiliser un terminal ou le client du kit. **La présentation reste dans les deux consoles**, avec les résultats réellement collectés en amont et datés. Les anciennes captures ne prouvent pas le fonctionnement du nouveau cluster.
