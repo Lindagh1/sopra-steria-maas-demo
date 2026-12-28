@@ -1,0 +1,83 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: smollm2-maas-only
+  namespace: sopra-models
+spec:
+  podSelector:
+    matchLabels:
+      serving.kserve.io/inferenceservice: smollm2-cpu
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: openshift-ingress
+          podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: maas-default-gateway
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: smollm2-https
+  namespace: sopra-models
+  annotations:
+    service.beta.openshift.io/serving-cert-secret-name: smollm2-internal-tls
+spec:
+  type: ClusterIP
+  selector:
+    serving.kserve.io/inferenceservice: smollm2-cpu
+  ports:
+    - name: https
+      port: 443
+      targetPort: 8080
+      protocol: TCP
+---
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: smollm2-cpu
+  namespace: sopra-models
+  labels:
+    networking.knative.dev/visibility: cluster-local
+    opendatahub.io/dashboard: 'true'
+  annotations:
+    serving.kserve.io/deploymentMode: Standard
+    openshift.io/display-name: SmolLM2 360M CPU - KServe
+spec:
+  predictor:
+    minReplicas: 1
+    maxReplicas: 1
+    volumes:
+      - name: smollm2-cert
+        secret:
+          secretName: smollm2-internal-tls
+    containers:
+      - name: kserve-container
+        image: registry.redhat.io/rhaii/vllm-cpu-rhel9:3.5
+        volumeMounts:
+          - name: smollm2-cert
+            mountPath: /etc/smollm2-tls
+            readOnly: true
+        command: [python3, -m, vllm.entrypoints.openai.api_server]
+        args: ['--ssl-certfile', /etc/smollm2-tls/tls.crt, '--ssl-keyfile', /etc/smollm2-tls/tls.key, '--model', /mnt/models, '--served-model-name', smollm2-cpu, '--port', '8080', '--host', '0.0.0.0', '--max-model-len', '8192', '--dtype', float32, '--max-num-seqs', '4', '--no-enable-log-requests']
+        env:
+          - {name: STORAGE_URI, value: 'hf://HuggingFaceTB/SmolLM2-360M-Instruct'}
+          - {name: VLLM_CPU_KVCACHE_SPACE, value: '2'}
+          - {name: OMP_NUM_THREADS, value: '4'}
+          - {name: VLLM_CPU_OMP_THREADS_BIND, value: nobind}
+          - {name: HOME, value: /tmp}
+          - {name: HF_HUB_OFFLINE, value: '1'}
+        ports:
+          - {containerPort: 8080, protocol: TCP}
+        resources:
+          requests: {cpu: '2', memory: 6Gi}
+          limits: {cpu: '4', memory: 12Gi}
+        readinessProbe:
+          httpGet: {path: /health, port: 8080, scheme: HTTPS}
+          periodSeconds: 10
+          timeoutSeconds: 5

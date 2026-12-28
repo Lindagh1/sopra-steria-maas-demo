@@ -1,0 +1,17 @@
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: sopra-smollm2-service-ca
+  namespace: openshift-ingress
+spec:
+  host: smollm2-https.sopra-models.svc.cluster.local
+  exportTo: ['.']
+  workloadSelector:
+    matchLabels:
+      gateway.networking.k8s.io/gateway-name: maas-default-gateway
+  trafficPolicy:
+    tls:
+      mode: SIMPLE
+      caCertificates: /var/run/secrets/kubernetes.io/serviceaccount/service-ca.crt
+      sni: smollm2-https.sopra-models.svc
+      subjectAltNames: [smollm2-https.sopra-models.svc]

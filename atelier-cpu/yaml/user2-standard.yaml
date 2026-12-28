@@ -1,0 +1,28 @@
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSSubscription
+metadata:
+  name: sopra-standard
+  namespace: models-as-a-service
+spec:
+  owner:
+    groups:
+    - name: sopra-standard
+  modelRefs:
+  - name: qwen3-06b-cpu
+    namespace: sopra-models
+    tokenRateLimits:
+    - limit: 1000
+      window: 1m
+---
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSAuthPolicy
+metadata:
+  name: sopra-standard
+  namespace: models-as-a-service
+spec:
+  subjects:
+    groups:
+    - name: sopra-standard
+  modelRefs:
+  - name: qwen3-06b-cpu
+    namespace: sopra-models

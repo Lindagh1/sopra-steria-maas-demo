@@ -1,0 +1,54 @@
+# Aucune clé fournisseur réelle. Le serveur vLLM local ne valide pas cette valeur.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: smollm2-local-placeholder
+  namespace: sopra-models
+  labels:
+    inference.llm-d.ai/ipp-managed: 'true'
+type: Opaque
+stringData:
+  api-key: unused-local-vllm-no-provider-credential
+---
+apiVersion: inference.opendatahub.io/v1alpha1
+kind: ExternalProvider
+metadata:
+  name: sopra-kserve-local
+  namespace: sopra-models
+  annotations:
+    maas.opendatahub.io/port: '443'
+    maas.opendatahub.io/tls: 'true'
+spec:
+  provider: openai
+  endpoint: smollm2-https.sopra-models.svc.cluster.local
+  auth:
+    type: apikey
+    secretRef:
+      name: smollm2-local-placeholder
+---
+apiVersion: inference.opendatahub.io/v1alpha1
+kind: ExternalModel
+metadata:
+  name: smollm2-external
+  namespace: sopra-models
+  annotations:
+    maas.opendatahub.io/tls: 'true'
+    maas.opendatahub.io/port: '443'
+spec:
+  externalProviderRefs:
+    - ref:
+        name: sopra-kserve-local
+      targetModel: smollm2-cpu
+      apiFormat: openai-chat
+      path: /v1/chat/completions
+      weight: 100
+---
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSModelRef
+metadata:
+  name: smollm2-external
+  namespace: sopra-models
+spec:
+  modelRef:
+    kind: ExternalModel
+    name: smollm2-external

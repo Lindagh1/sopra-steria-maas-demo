@@ -1,0 +1,35 @@
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSSubscription
+metadata:
+  name: sopra-premium
+  namespace: models-as-a-service
+spec:
+  owner:
+    groups:
+    - name: sopra-premium
+  modelRefs:
+  - name: qwen3-06b-cpu
+    namespace: sopra-models
+    tokenRateLimits:
+    - limit: 5000
+      window: 1m
+  - name: smollm2-external
+    namespace: sopra-models
+    tokenRateLimits:
+    - limit: 5000
+      window: 1m
+---
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSAuthPolicy
+metadata:
+  name: sopra-premium
+  namespace: models-as-a-service
+spec:
+  subjects:
+    groups:
+    - name: sopra-premium
+  modelRefs:
+  - name: qwen3-06b-cpu
+    namespace: sopra-models
+  - name: smollm2-external
+    namespace: sopra-models
